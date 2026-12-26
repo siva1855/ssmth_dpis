@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/OfficialLayout}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Change Password</title>
+
+    <style>
+        .govt-header {
+            background-color: purple;
+            color: #fff;
+            padding: 12px;
+            font-size: 30px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .card {
+            border: 2px solid #1a4d8f;
+            border-radius: 8px;
+        }
+        .mandatory { color: red; }
+        .form-control:focus {
+            border: 2px solid #1a4d8f !important;
+            box-shadow: 0 0 6px rgba(26, 77, 143, 0.4);
+        }
+        .input-error {
+            border: 2px solid #dc3545 !important;
+            box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+        }
+        .input-group-text { cursor: pointer; }
+    </style>
+
+    <script th:inline="javascript">
+        $(document).ready(function () {
+
+            $(".form-control").on("focus", function () {
+                $(this).removeClass("input-error");
+            });
+
+            /* ===== Current Password AJAX Check ===== */
+            $("#currentPwd").blur(function () {
+                let pwd = $(this).val().trim();
+                if (pwd === "") return;
+
+                $.ajax({
+                    url: /*[[@{/changePwd/checkCurrentPwd}]]*/,
+                    type: "POST",
+                    data: { currentPwd: pwd },
+                    success: function (res) {
+                        if (res === "INVALID") {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Invalid Current Password',
+                                text: 'The current password entered is incorrect',
+                                confirmButtonColor: '#1a4d8f'
+                            });
+                            $("#currentPwd").addClass("input-error").val('').focus();
+                        }
+                    }
+                });
+            });
+
+            /* ===== Form Validation ===== */
+            $("#changePwdForm").submit(function (e) {
+                e.preventDefault();
+
+                let currentPwd = $("#currentPwd").val().trim();
+                let newPwd = $("#newPwd").val().trim();
+                let confirmPwd = $("#confirmPwd").val().trim();
+
+                let regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@!#$%^&*_\-])[A-Za-z\d@!#$%^&*_\-]{4,10}$/;
+
+                if (!currentPwd) return showError("#currentPwd", "Current password is required");
+                if (!newPwd) return showError("#newPwd", "New password is required");
+                if (currentPwd === newPwd)
+                    return showError("#newPwd", "New password cannot be same as current password");
+                if (!regex.test(newPwd))
+                    return showError("#newPwd",
+                        "Password must be 4–10 characters with Uppercase, Lowercase, Number & Special character");
+                if (!confirmPwd) return showError("#confirmPwd", "Confirm password is required");
+                if (newPwd !== confirmPwd)
+                    return showError("#confirmPwd", "New Password and Confirm Password must be same");
+
+                Swal.fire({
+                    title: 'Confirm Password Change',
+                    text: 'Are you sure you want to change your password?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#1a4d8f'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        e.currentTarget.submit();
+                    }
+                });
+            });
+
+            function showError(selector, message) {
+                $(selector).addClass("input-error").focus();
+                Swal.fire({
+                    icon: 'warning',
+                    text: message,
+                    confirmButtonColor: '#1a4d8f'
+                });
+            }
+        });
+
+		function togglePassword(id, el) {
+		    const input = document.getElementById(id);
+		    const icon = el.querySelector("i");
+
+		    if (input.type === "password") {
+		        input.type = "text";
+		        icon.classList.remove("fa-eye-slash");
+		        icon.classList.add("fa-eye");
+		    } else {
+		        input.type = "password";
+		        icon.classList.remove("fa-eye");
+		        icon.classList.add("fa-eye-slash");
+		    }
+		}
+
+    </script>
+</head>   
+
+<body>
+<section layout:fragment="content">
+
+    <div class="container mt-4">
+        <div class="card">
+			
+            <div class="govt-header position-relative">Change Password
+				<!-- Close (✖) icon -->
+				<a th:href="@{/home}" class="position-absolute top-50 end-0 translate-middle-y me-3 text-white close-btn" title="Close">
+				    <i class="fa-solid fa-xmark"></i>
+				</a>
+			</div>
+
+            <div class="card-body">
+                <form id="changePwdForm" method="post" th:action="@{/changePwd/updatePwd}">
+
+                    <!-- Current Password -->
+                    <div class="form-group">
+                        <label style="font-size: 20px;"><b>Current Password</b> <span class="mandatory">*</span></label>
+                        <div class="input-group">
+                            <input type="password" id="currentPwd" name="currentPwd" class="form-control" placeholder="Enter Current Password">
+                            <span class="input-group-text"
+                                  onclick="togglePassword('currentPwd', this)">
+                                <i class="fa-solid fa-eye-slash"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- New Password -->
+                    <div class="form-group mt-3">
+                        <label style="font-size: 20px;"><b>New Password </b><span class="mandatory">*</span></label>
+						<div class="input-group">
+                        <input type="password" id="newPwd" name="newPwd" class="form-control" placeholder="Enter New Password">
+						<span class="input-group-text"
+						                                 onclick="togglePassword('newPwd', this)">
+						                               <i class="fa-solid fa-eye-slash"></i>
+						                           </span>
+												   </div>
+                        <small class="text-muted" style="font-size: 18px;">
+                            4–10 characters, Uppercase, Lowercase, Number & Special (@!#$%^&*_-)
+                        </small>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="form-group mt-3">
+                        <label style="font-size: 20px;"><b>Confirm Password</b> <span class="mandatory">*</span></label>
+						<div class="input-group">
+                        <input type="password" id="confirmPwd" name="confirmPwd" class="form-control" placeholder="Enter Confirm New Password">
+						<span class="input-group-text"
+												                                 onclick="togglePassword('confirmPwd', this)">
+												                               <i class="fa-solid fa-eye-slash"></i>
+												                           </span></div>
+						<small class="text-muted" style="font-size: 18px;">
+						        4–10 characters, Uppercase, Lowercase, Number & Special (@!#$%^&*_-)
+						</small>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary px-4" style="font-size: 22px;">Update Password</button>
+                        <button type="reset" class="btn btn-secondary px-4 ms-2" style="font-size: 20px;">Reset</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS -->
+	<script th:inline="javascript" th:if="${param.pwdChanged}">
+	    let logoutUrl = /*[[@{/logout}]]*/ '';
+
+	    Swal.fire({
+	        icon: 'success',
+	        title: 'Password Changed Successfully',
+	        text: 'Please login again',
+	        confirmButtonColor: '#1a4d8f'
+	    }).then(() => {
+	        window.location.href = logoutUrl;
+	    });
+	</script>
+
+
+    <!-- ERROR -->
+    <script th:if="${param.errorMsg}">
+        Swal.fire({
+            icon: 'error',
+            title: 'Password Change Failed',
+            text: '[[${param.errorMsg}]]',
+            confirmButtonColor: '#1a4d8f'
+        });
+    </script>
+
+</section>
+</body>
+</html>

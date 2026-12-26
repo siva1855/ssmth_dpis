@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/OfficialLayout}">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SSC Basic Details - DPIS</title>
+
+	<link rel="stylesheet" th:href="@{/css/education_css_ssc/sscFormCss.css}">
+
+	<style>
+		/* ===== TAB CONTENT VISIBILITY ===== */
+		.tab-content-panel {
+			display: none;
+		}
+		.tab-content-panel.active {
+			display: block;
+		}
+
+		/* ===== INLINE FORM PANEL ===== */
+		.form-panel {
+			display: none;
+			background: #f8f9fc;
+			border: 1px solid #c8d8f0;
+			border-radius: 6px;
+			padding: 20px;
+			margin-top: 16px;
+			animation: slideDown 0.25s ease;
+		}
+		.form-panel.show {
+			display: block;
+		}
+		@keyframes slideDown {
+			from { opacity: 0; transform: translateY(-8px); }
+			to   { opacity: 1; transform: translateY(0); }
+		}
+
+		/* ===== PERCENT FIELD ===== */
+		#percentage {
+			background: #e9f0fa;
+		}
+
+		/* ===== ICON BUTTONS ===== */
+		.icon-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 30px;
+			height: 30px;
+			border-radius: 4px;
+			font-size: 13px;
+			text-decoration: none;
+			transition: opacity 0.2s;
+		}
+		.icon-btn:hover { opacity: 0.8; }
+		.icon-edit  { background: #0b3c6d; color: #fff; }
+		.icon-delete { background: #dc3545; color: #fff; }
+
+		/* ===== TABLE ===== */
+		.table-wrapper {
+			border-radius: 6px;
+			overflow: hidden;
+			border: 1px solid #d0dce8;
+		}
+
+		/* ===== ADD BUTTON ROW ===== */
+		.add-btn-row {
+			display: flex;
+			justify-content: flex-end;
+			margin-bottom: 10px;
+		}
+
+		/* ===== DYNAMIC ROWS (cert/classmate/photo) ===== */
+		.dynamic-sub-table thead th {
+			background-color: #0b3c6d;
+			color: #fff;
+			font-weight: 500;
+			text-align: center;
+			vertical-align: middle;
+		}
+
+		/* ===== STEP NAV dots tweak ===== */
+		.employeeMaster {
+			padding-top: 30px !important;
+			padding-bottom: 10px !important;
+		}
+	</style>
+</head>
+
+<body>
+<section layout:fragment="content">
+
+<div class="container-fluid card" style="width:88%;">
+
+	<!-- ===== HEADER ===== -->
+	<div class="govt-header position-relative">
+		SSC ( 10th Class ) Details
+		<a th:href="@{/home}"
+		   class="position-absolute top-50 end-0 translate-middle-y me-3 text-white"
+		   title="Close" style="font-size:22px; text-decoration:none;">
+			<i class="fa-solid fa-xmark"></i>
+		</a>
+	</div>
+
+	<!-- ===== STEP NAVIGATOR ===== -->
+	<div class="row mt-2 bg-white py-4 employeeMaster">
+		<ul class="nav nav-pills nav-justified">
+			<li class="nav-item" th:each="step, st : ${steps}">
+				<a class="nav-link" th:href="@{${step.url}}"
+				   th:classappend="${st.index < currentIndex} ? ' active done' :
+				                  (${step.key == currentStep}  ? ' active'      : '')">
+					<span th:text="${step.label}"></span>
+				</a>
+			</li>
+		</ul>
+	</div>
+
+	<!-- ================================================================
+	     TAB 1 – ACADEMIC DETAILS
+	     Shown when currentStep == 'academicInfo'
+	     ================================================================ -->
+	<div th:if="${currentStep == 'academicInfo'}" class="tab-content-panel active px-2 pb-4">
+
+		<!-- Section title -->
+		<div class="section-title mt-3">ACADEMIC DETAILS LIST</div>
+
+		<!-- Add button -->
+		<div class="add-btn-row mt-2">
+			<button class="btn btn-primary" type="button" onclick="toggleAcademicForm('add')">
+				+ Add
+			</button>
+		</div>
+
+		<!-- List table -->
+		<div class="table-wrapper">
+			<table class="table table-bordered table-striped mb-0" id="academicListTable">
+				<thead>
+					<tr>
+						<th>S.No</th>
+						<th>Candidate Name</th>
+						<th>DOB</th>
+						<th>Hall Ticket No</th>
+						<th>Batch Year</th>
+						<th>Pass Type</th>
+						<th>Division</th>
+						<th>School Name</th>
+						<th>Total</th>
+						<th>Obtained</th>
+						<th>%</th>
+						<th>Edit</th>
+						<th>Delete</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- Thymeleaf list rows -->
+					<tr th:each="acad, i : ${academicList}">
+						<td th:text="${i.count}"></td>
+						<td th:text="${acad.candidateName}"></td>
+						<td th:text="${acad.dateOfBirth}"></td>
+						<td th:text="${acad.hallTicketNo}"></td>
+						<td th:text="${acad.batchYear}"></td>
+						<td th:text="${acad.passType}"></td>
+						<td th:text="${acad.division}"></td>
+						<td th:text="${acad.schoolName}"></td>
+						<td th:text="${acad.totalMarks}"></td>
+						<td th:text="${acad.obtainedMarks}"></td>
+						<td th:text="${acad.percentage}"></td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-edit"
+							   th:onclick="'editAcademic(' + ${acad.id} + ')'">
+								<i class="fa-solid fa-pen"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-delete"
+							   th:onclick="'deleteAcademic(' + ${acad.id} + ')'">
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						</td>
+					</tr>
+					<!-- Empty state -->
+					<tr th:if="${academicList == null or #lists.isEmpty(academicList)}">
+						<td colspan="13" class="text-center text-muted py-3">
+							No records found. Click <strong>+ Add</strong> to enter academic details.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Inline Add / Edit form -->
+		<div class="form-panel" id="academicFormPanel">
+			<div class="section-title mt-0" id="academicFormTitle">Add Academic Details</div>
+
+			<form th:action="@{/ssc/saveAcademic}" method="post" id="academicForm">
+				<input type="hidden" name="id" id="academicId">
+
+				<div class="row g-3">
+
+					<!-- Candidate Name -->
+					<div class="col-md-6">
+						<label class="form-label">Candidate Name (as per SSC certificate) <span class="mandatory">*</span></label>
+						<input type="text" name="candidateName" id="candidateName"
+						       class="form-control" placeholder="Enter Candidate Full Name"
+						       maxlength="100" required>
+					</div>
+
+					<!-- Date of Birth -->
+					<div class="col-md-6">
+						<label class="form-label">Date of Birth (as per SSC certificate) <span class="mandatory">*</span></label>
+						<input type="date" name="dateOfBirth" id="dateOfBirth" class="form-control" required>
+					</div>
+
+					<!-- Hall Ticket -->
+					<div class="col-md-6">
+						<label class="form-label">Hall Ticket Number <span class="mandatory">*</span></label>
+						<input type="text" name="hallTicketNo" id="hallTicketNo"
+						       class="form-control" placeholder="Enter Hall Ticket Number" required>
+					</div>
+
+					<!-- Batch Year -->
+					<div class="col-md-6">
+						<label class="form-label">SSC Batch Year <span class="mandatory">*</span></label>
+						<input type="text" name="batchYear" id="batchYear"
+						       class="form-control" placeholder="e.g. 2019-2020" required>
+					</div>
+
+					<!-- Pass Type -->
+					<div class="col-md-6">
+						<label class="form-label">Pass Type <span class="mandatory">*</span></label>
+						<select name="passType" id="passType" class="form-select" required>
+							<option value="">Select</option>
+							<option value="Regular">Regular</option>
+							<option value="Supplementary">Supplementary</option>
+						</select>
+					</div>
+
+					<!-- Division -->
+					<div class="col-md-6">
+						<label class="form-label">Division <span class="mandatory">*</span></label>
+						<select name="division" id="division" class="form-select" required>
+							<option value="">Select</option>
+							<option value="First">First Division</option>
+							<option value="Second">Second Division</option>
+							<option value="Third">Third Division</option>
+							<option value="Fail">Fail</option>
+						</select>
+					</div>
+
+					<!-- School Name -->
+					<div class="col-md-6">
+						<label class="form-label">School Name <span class="mandatory">*</span></label>
+						<input type="text" name="schoolName" id="schoolName"
+						       class="form-control" placeholder="Enter School Name" required>
+					</div>
+
+					<!-- School Address -->
+					<div class="col-md-6">
+						<label class="form-label">School Address <span class="mandatory">*</span></label>
+						<textarea name="schoolAddress" id="schoolAddress" class="form-control"
+						          rows="2" placeholder="Enter complete school address" required></textarea>
+					</div>
+
+					<!-- Total Marks -->
+					<div class="col-md-4">
+						<label class="form-label">Total Marks <span class="mandatory">*</span></label>
+						<input type="number" name="totalMarks" id="totalMarks"
+						       class="form-control" min="1" required>
+					</div>
+
+					<!-- Obtained Marks -->
+					<div class="col-md-4">
+						<label class="form-label">Obtained Marks <span class="mandatory">*</span></label>
+						<input type="number" name="obtainedMarks" id="obtainedMarks"
+						       class="form-control" min="0" required>
+					</div>
+
+					<!-- Percentage -->
+					<div class="col-md-4">
+						<label class="form-label">Percentage (%)</label>
+						<input type="text" name="percentage" id="percentage"
+						       class="form-control" readonly>
+					</div>
+
+				</div><!-- /row -->
+
+				<div class="d-flex gap-2 mt-3">
+					<button type="submit" class="btn btn-primary">
+						<i class="fa-solid fa-floppy-disk"></i> Save
+					</button>
+					<button type="button" class="btn btn-secondary"
+					        onclick="closeAcademicForm()">
+						<i class="fa-solid fa-xmark"></i> Cancel
+					</button>
+				</div>
+			</form>
+		</div><!-- /academicFormPanel -->
+	</div><!-- /tab1 -->
+
+
+	<!-- ================================================================
+	     TAB 2 – CERTIFICATES UPLOAD
+	     Shown when currentStep == 'certificatesInfo'
+	     ================================================================ -->
+	<div th:if="${currentStep == 'certificatesInfo'}" class="tab-content-panel active px-2 pb-4">
+
+		<!-- Inline JS: pass sscCertificates from model -->
+		<script th:inline="javascript">
+		    /*<![CDATA[*/
+		    var sscCertificates = /*[[${sscCertificates}]]*/ [];
+		    /*]]>*/
+		</script>
+
+		<div class="section-title mt-3">CERTIFICATES UPLOAD LIST</div>
+
+		<div class="add-btn-row mt-2">
+			<button class="btn btn-primary" type="button" onclick="toggleCertForm('add')">
+				+ Add
+			</button>
+		</div>
+
+		<!-- List table -->
+		<div class="table-wrapper">
+			<table class="table table-bordered table-striped mb-0">
+				<thead>
+					<tr>
+						<th>S.No</th>
+						<th>Certificate Type</th>
+						<th>File Name</th>
+						<th>Upload Date</th>
+						<th>View</th>
+						<th>Edit</th>
+						<th>Delete</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="cert, i : ${certificateList}">
+						<td th:text="${i.count}"></td>
+						<td th:text="${cert.certificateTypeName}"></td>
+						<td th:text="${cert.fileName}"></td>
+						<td th:text="${cert.uploadDate}"></td>
+						<td class="text-center">
+							<a th:href="@{${cert.filePath}}" target="_blank"
+							   class="icon-btn" style="background:#198754;color:#fff;"
+							   title="View Certificate">
+								<i class="fa-solid fa-eye"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-edit"
+							   th:onclick="'editCertificate(' + ${cert.id} + ')'">
+								<i class="fa-solid fa-pen"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-delete"
+							   th:onclick="'deleteCertificate(' + ${cert.id} + ')'">
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						</td>
+					</tr>
+					<tr th:if="${certificateList == null or #lists.isEmpty(certificateList)}">
+						<td colspan="7" class="text-center text-muted py-3">
+							No certificates uploaded yet. Click <strong>+ Add</strong> to upload.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Inline Add/Edit form -->
+		<div class="form-panel" id="certFormPanel">
+			<div class="section-title mt-0" id="certFormTitle">Upload Certificate</div>
+
+			<form th:action="@{/ssc/saveCertificate}" method="post"
+			      enctype="multipart/form-data" id="certForm">
+				<input type="hidden" name="certId" id="certId">
+
+				<div class="row g-3">
+					<div class="col-md-6">
+						<label class="form-label">Certificate Type <span class="mandatory">*</span></label>
+						<select name="certificateTypeId" id="certTypeSelect"
+						        class="form-select cert-type" required onchange="updateCertificateOptions()">
+							<option value="">Select</option>
+							<option th:each="c : ${sscCertificates}"
+							        th:value="${c.certificateId}"
+							        th:text="${c.certificateName}"></option>
+						</select>
+					</div>
+					<div class="col-md-6">
+						<label class="form-label">Upload Certificate <span class="mandatory">*</span></label>
+						<input type="file" name="certificateFile" id="certFile"
+						       class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2 mt-3">
+					<button type="submit" class="btn btn-primary">
+						<i class="fa-solid fa-floppy-disk"></i> Save
+					</button>
+					<button type="button" class="btn btn-secondary"
+					        onclick="closeCertForm()">
+						<i class="fa-solid fa-xmark"></i> Cancel
+					</button>
+				</div>
+			</form>
+		</div>
+	</div><!-- /tab2 -->
+
+
+	<!-- ================================================================
+	     TAB 3 – CLASSMATE DETAILS
+	     Shown when currentStep == 'classmatesInfo'
+	     ================================================================ -->
+	<div th:if="${currentStep == 'classmatesInfo'}" class="tab-content-panel active px-2 pb-4">
+
+		<div class="section-title mt-3">CLASSMATE DETAILS LIST</div>
+
+		<div class="add-btn-row mt-2">
+			<button class="btn btn-primary" type="button" onclick="toggleClassmateForm('add')">
+				+ Add
+			</button>
+		</div>
+
+		<!-- List table -->
+		<div class="table-wrapper">
+			<table class="table table-bordered table-striped mb-0">
+				<thead>
+					<tr>
+						<th>S.No</th>
+						<th>Name</th>
+						<th>Mobile Number</th>
+						<th>Gender</th>
+						<th>Edit</th>
+						<th>Delete</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="cm, i : ${classmateList}">
+						<td th:text="${i.count}"></td>
+						<td th:text="${cm.name}"></td>
+						<td th:text="${cm.mobile}"></td>
+						<td th:text="${cm.gender}"></td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-edit"
+							   th:onclick="'editClassmate(' + ${cm.id} + ')'">
+								<i class="fa-solid fa-pen"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-delete"
+							   th:onclick="'deleteClassmate(' + ${cm.id} + ')'">
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						</td>
+					</tr>
+					<tr th:if="${classmateList == null or #lists.isEmpty(classmateList)}">
+						<td colspan="6" class="text-center text-muted py-3">
+							No classmates added yet. Click <strong>+ Add</strong> to add classmate.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Inline Add/Edit form -->
+		<div class="form-panel" id="classmateFormPanel">
+			<div class="section-title mt-0" id="classmateFormTitle">Add Classmate</div>
+
+			<form th:action="@{/ssc/saveClassmate}" method="post" id="classmateForm">
+				<input type="hidden" name="cmId" id="cmId">
+
+				<div class="row g-3">
+					<div class="col-md-4">
+						<label class="form-label">Name <span class="mandatory">*</span></label>
+						<input type="text" name="name" id="cmName"
+						       class="form-control" placeholder="Enter classmate full name"
+						       maxlength="100" required>
+					</div>
+					<div class="col-md-4">
+						<label class="form-label">Mobile Number <span class="mandatory">*</span></label>
+						<input type="text" name="mobile" id="cmMobile"
+						       class="form-control" placeholder="10-digit mobile number"
+						       maxlength="10" pattern="[0-9]{10}" required>
+					</div>
+					<div class="col-md-4">
+						<label class="form-label">Gender <span class="mandatory">*</span></label>
+						<select name="gender" id="cmGender" class="form-select" required>
+							<option value="">Select</option>
+							<option value="Male">Male</option>
+							<option value="Female">Female</option>
+							<option value="Other">Other</option>
+						</select>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2 mt-3">
+					<button type="submit" class="btn btn-primary">
+						<i class="fa-solid fa-floppy-disk"></i> Save
+					</button>
+					<button type="button" class="btn btn-secondary"
+					        onclick="closeClassmateForm()">
+						<i class="fa-solid fa-xmark"></i> Cancel
+					</button>
+				</div>
+			</form>
+		</div>
+	</div><!-- /tab3 -->
+
+
+	<!-- ================================================================
+	     TAB 4 – UPLOAD PHOTOS
+	     Shown when currentStep == 'uploadPhotosInfo'
+	     ================================================================ -->
+	<div th:if="${currentStep == 'uploadPhotosInfo'}" class="tab-content-panel active px-2 pb-4">
+
+		<div class="section-title mt-3">UPLOAD PHOTOS LIST</div>
+
+		<div class="add-btn-row mt-2">
+			<button class="btn btn-primary" type="button" onclick="togglePhotoForm('add')">
+				+ Add
+			</button>
+		</div>
+
+		<!-- List table -->
+		<div class="table-wrapper">
+			<table class="table table-bordered table-striped mb-0">
+				<thead>
+					<tr>
+						<th>S.No</th>
+						<th>Photo Title</th>
+						<th>File Name</th>
+						<th>Upload Date</th>
+						<th>Preview</th>
+						<th>Edit</th>
+						<th>Delete</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="photo, i : ${photoList}">
+						<td th:text="${i.count}"></td>
+						<td th:text="${photo.title}"></td>
+						<td th:text="${photo.fileName}"></td>
+						<td th:text="${photo.uploadDate}"></td>
+						<td class="text-center">
+							<a th:href="@{${photo.filePath}}" target="_blank"
+							   class="icon-btn" style="background:#198754;color:#fff;"
+							   title="View Photo">
+								<i class="fa-solid fa-eye"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-edit"
+							   th:onclick="'editPhoto(' + ${photo.id} + ')'">
+								<i class="fa-solid fa-pen"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-delete"
+							   th:onclick="'deletePhoto(' + ${photo.id} + ')'">
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						</td>
+					</tr>
+					<tr th:if="${photoList == null or #lists.isEmpty(photoList)}">
+						<td colspan="7" class="text-center text-muted py-3">
+							No photos uploaded yet. Click <strong>+ Add</strong> to upload.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Inline Add/Edit form -->
+		<div class="form-panel" id="photoFormPanel">
+			<div class="section-title mt-0" id="photoFormTitle">Upload Photo</div>
+
+			<form th:action="@{/ssc/savePhoto}" method="post"
+			      enctype="multipart/form-data" id="photoForm">
+				<input type="hidden" name="photoId" id="photoId">
+
+				<div class="row g-3">
+					<div class="col-md-6">
+						<label class="form-label">Photo Title <span class="mandatory">*</span></label>
+						<input type="text" name="title" id="photoTitle"
+						       class="form-control" placeholder="e.g. Group Photo, School Building"
+						       maxlength="100" required>
+					</div>
+					<div class="col-md-6">
+						<label class="form-label">Upload Photo <span class="mandatory">*</span></label>
+						<input type="file" name="photoFile" id="photoFile"
+						       class="form-control" accept="image/*" required>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2 mt-3">
+					<button type="submit" class="btn btn-primary">
+						<i class="fa-solid fa-floppy-disk"></i> Save
+					</button>
+					<button type="button" class="btn btn-secondary"
+					        onclick="closePhotoForm()">
+						<i class="fa-solid fa-xmark"></i> Cancel
+					</button>
+				</div>
+			</form>
+		</div>
+	</div><!-- /tab4 -->
+
+</div><!-- /card -->
+
+
+<!-- ================================================================
+     JAVASCRIPT
+     ================================================================ -->
+
+<!-- ===== GLOBAL BASE PATH ===== -->
+<script th:inline="javascript">
+/*<![CDATA[*/
+	var contextPath = /*[[@{/}]]*/ '/';
+	var sscBasePath = (/*[[@{/ssc}]]*/ '/ssc').replace(/\/+$/, '');
+/*]]>*/
+</script>
+
+<!-- ===== TAB 1 : Academic Details ===== -->
+<script>
+	function toggleAcademicForm(mode, data) {
+		const panel = document.getElementById('academicFormPanel');
+		const title = document.getElementById('academicFormTitle');
+		const form  = document.getElementById('academicForm');
+
+		if (mode === 'add') {
+			title.textContent = 'Add Academic Details';
+			form.reset();
+			document.getElementById('academicId').value = '';
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		} else if (mode === 'edit' && data) {
+			title.textContent = 'Edit Academic Details';
+			// Populate fields with existing data
+			document.getElementById('academicId').value        = (data.id !== undefined && data.id !== null) ? data.id : '';
+			document.getElementById('candidateName').value     = data.candidateName || '';
+			document.getElementById('dateOfBirth').value       = data.dateOfBirth || '';
+			document.getElementById('hallTicketNo').value      = data.hallTicketNo || '';
+			document.getElementById('batchYear').value         = data.batchYear || '';
+			document.getElementById('passType').value          = data.passType || '';
+			document.getElementById('division').value          = data.division || '';
+			document.getElementById('schoolName').value        = data.schoolName || '';
+			document.getElementById('schoolAddress').value     = data.schoolAddress || '';
+			document.getElementById('totalMarks').value        = (data.totalMarks !== undefined && data.totalMarks !== null) ? data.totalMarks : '';
+			document.getElementById('obtainedMarks').value     = (data.obtainedMarks !== undefined && data.obtainedMarks !== null) ? data.obtainedMarks : '';
+			document.getElementById('percentage').value        = (data.percentage !== undefined && data.percentage !== null) ? data.percentage : '';
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	function closeAcademicForm() {
+		const panel = document.getElementById('academicFormPanel');
+		panel.classList.remove('show');
+		document.getElementById('academicForm').reset();
+	}
+
+	function editAcademic(id) {
+		// Fetch existing data by id and open the edit form
+		fetch(sscBasePath + '/academicDetails/get/' + id)
+			.then(r => {
+				if (!r.ok) {
+					throw new Error('HTTP error ' + r.status);
+				}
+				return r.json();
+			})
+			.then(data => toggleAcademicForm('edit', data))
+			.catch(err => {
+				console.error('Error loading academic details:', err);
+				alert('Unable to load record. Please try again.');
+			});
+	}
+
+	function deleteAcademic(id) {
+		if (confirm('Are you sure you want to delete this academic record?')) {
+			window.location.href = sscBasePath + '/academicDetails/delete/' + id;
+		}
+	}
+
+	// Auto-calculate percentage
+	document.addEventListener('DOMContentLoaded', function () {
+		const totalField    = document.getElementById('totalMarks');
+		const obtainedField = document.getElementById('obtainedMarks');
+		const pctField      = document.getElementById('percentage');
+		if (!totalField) return;
+
+		function calcPct() {
+			const t = parseFloat(totalField.value);
+			const o = parseFloat(obtainedField.value);
+			if (!isNaN(t) && !isNaN(o) && t > 0 && o <= t) {
+				pctField.value = ((o / t) * 100).toFixed(2);
+			} else {
+				pctField.value = '';
+			}
+		}
+		totalField.addEventListener('input', calcPct);
+		obtainedField.addEventListener('input', calcPct);
+	});
+</script>
+
+<!-- ===== TAB 2 : Certificates Upload ===== -->
+<script>
+	function toggleCertForm(mode, data) {
+		const panel = document.getElementById('certFormPanel');
+		if (!panel) return;
+		const title = document.getElementById('certFormTitle');
+		const form  = document.getElementById('certForm');
+
+		if (mode === 'add') {
+			title.textContent = 'Upload Certificate';
+			form.reset();
+			document.getElementById('certId').value = '';
+			document.getElementById('certFile').required = true;
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		} else if (mode === 'edit' && data) {
+			title.textContent = 'Edit Certificate';
+			document.getElementById('certId').value        = (data.id !== undefined && data.id !== null) ? data.id : (data.certId || '');
+			document.getElementById('certTypeSelect').value = data.certificateTypeId || '';
+			// File input not pre-filled (browser security), make it optional on edit
+			document.getElementById('certFile').required = false;
+			updateCertificateOptions();
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	function closeCertForm() {
+		const panel = document.getElementById('certFormPanel');
+		if (panel) { panel.classList.remove('show'); document.getElementById('certForm').reset(); }
+	}
+
+	function editCertificate(id) {
+		fetch(sscBasePath + '/certificate/get/' + id)
+			.then(r => {
+				if (!r.ok) {
+					throw new Error('HTTP error ' + r.status);
+				}
+				return r.json();
+			})
+			.then(data => toggleCertForm('edit', data))
+			.catch(err => {
+				console.error('Error loading certificate:', err);
+				alert('Unable to load record. Please try again.');
+			});
+	}
+
+	function deleteCertificate(id) {
+		if (confirm('Are you sure you want to delete this certificate?')) {
+			window.location.href = sscBasePath + '/certificate/delete/' + id;
+		}
+	}
+
+	function updateCertificateOptions() {
+		const selectedValues = [];
+		document.querySelectorAll('.cert-type').forEach(sel => {
+			if (sel.value) selectedValues.push(sel.value);
+		});
+		document.querySelectorAll('.cert-type').forEach(sel => {
+			const cur = sel.value;
+			Array.from(sel.options).forEach(opt => {
+				if (!opt.value) { opt.disabled = false; return; }
+				opt.disabled = selectedValues.includes(opt.value) && opt.value !== cur;
+			});
+		});
+	}
+</script>
+
+<!-- ===== TAB 3 : Classmate Details ===== -->
+<script>
+	function toggleClassmateForm(mode, data) {
+		const panel = document.getElementById('classmateFormPanel');
+		if (!panel) return;
+		const title = document.getElementById('classmateFormTitle');
+		const form  = document.getElementById('classmateForm');
+
+		if (mode === 'add') {
+			title.textContent = 'Add Classmate';
+			form.reset();
+			document.getElementById('cmId').value = '';
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		} else if (mode === 'edit' && data) {
+			title.textContent = 'Edit Classmate';
+			document.getElementById('cmId').value     = (data.id !== undefined && data.id !== null) ? data.id : (data.cmId || '');
+			document.getElementById('cmName').value   = data.name || '';
+			document.getElementById('cmMobile').value = data.mobile || '';
+			document.getElementById('cmGender').value = data.gender || '';
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	function closeClassmateForm() {
+		const panel = document.getElementById('classmateFormPanel');
+		if (panel) { panel.classList.remove('show'); document.getElementById('classmateForm').reset(); }
+	}
+
+	function editClassmate(id) {
+		fetch(sscBasePath + '/classmate/get/' + id)
+			.then(r => {
+				if (!r.ok) {
+					throw new Error('HTTP error ' + r.status);
+				}
+				return r.json();
+			})
+			.then(data => toggleClassmateForm('edit', data))
+			.catch(err => {
+				console.error('Error loading classmate:', err);
+				alert('Unable to load record. Please try again.');
+			});
+	}
+
+	function deleteClassmate(id) {
+		if (confirm('Are you sure you want to delete this classmate record?')) {
+			window.location.href = sscBasePath + '/classmate/delete/' + id;
+		}
+	}
+</script>
+
+<!-- ===== TAB 4 : Upload Photos ===== -->
+<script>
+	function togglePhotoForm(mode, data) {
+		const panel = document.getElementById('photoFormPanel');
+		if (!panel) return;
+		const title = document.getElementById('photoFormTitle');
+		const form  = document.getElementById('photoForm');
+
+		if (mode === 'add') {
+			title.textContent = 'Upload Photo';
+			form.reset();
+			document.getElementById('photoId').value = '';
+			document.getElementById('photoFile').required = true;
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		} else if (mode === 'edit' && data) {
+			title.textContent = 'Edit Photo';
+			document.getElementById('photoId').value    = (data.id !== undefined && data.id !== null) ? data.id : (data.photoId || '');
+			document.getElementById('photoTitle').value = data.title || '';
+			document.getElementById('photoFile').required = false;
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	function closePhotoForm() {
+		const panel = document.getElementById('photoFormPanel');
+		if (panel) { panel.classList.remove('show'); document.getElementById('photoForm').reset(); }
+	}
+
+	function editPhoto(id) {
+		fetch(sscBasePath + '/photo/get/' + id)
+			.then(r => {
+				if (!r.ok) {
+					throw new Error('HTTP error ' + r.status);
+				}
+				return r.json();
+			})
+			.then(data => togglePhotoForm('edit', data))
+			.catch(err => {
+				console.error('Error loading photo:', err);
+				alert('Unable to load record. Please try again.');
+			});
+	}
+
+	function deletePhoto(id) {
+		if (confirm('Are you sure you want to delete this photo?')) {
+			window.location.href = sscBasePath + '/photo/delete/' + id;
+		}
+	}
+</script>
+
+<br/><br/>
+</section>
+</body>
+</html>

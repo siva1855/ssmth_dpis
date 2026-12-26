@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{layout/OfficialLayout}">
+
+	<head>
+		<title>Home</title>
+	</head>
+
+<body>
+
+	<section layout:fragment="content">
+
+	    <div style="width:100%; display:flex; justify-content:flex-end; padding:0px 5px 0 0;margin:0;">
+	        <h6 style="text-align:right; color:indigo;margin:0;padding:0;
+			           line-height:1.2;">
+	            Employee Name ::
+	            <span th:if="${session.userName}"
+	                  th:text="${session.userName}" style="color:crimson;"></span>
+	            <br/>
+	            Last Login Time ::
+	            <span th:if="${session.lastLoginTime}"
+	                  th:text="${#temporals.format(session.lastLoginTime, 'dd-MMM-yyyy hh:mm a')}" style="color:crimson;">
+	            </span>
+	        </h6>
+	    </div>
+
+	</section>
+
+
+</body>
+
+</html>

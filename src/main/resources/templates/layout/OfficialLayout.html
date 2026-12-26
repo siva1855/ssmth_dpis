@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+    <title layout:title-pattern="$CONTENT_TITLE - DPIS">DPIS</title>
+	
+	<!-- COMMON UI Library WEBJARS -->
+	<th:block th:replace="fragments/uiLibraryWebJars :: webjars"></th:block>
+
+   <!--  Bootstrap 
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
+
+     Font Awesome 
+    <link rel="stylesheet"
+          th:href="@{/webjars/font-awesome/6.5.1/css/all.min.css}" />-->
+<style>
+		  body {
+		      margin: 0;
+		      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+		  }
+
+		  /* ================= HEADER ================= */
+		  .header {
+		      height: 100px;
+		      display: flex;
+		      justify-content: space-around;
+		      align-items: center;
+		      color: white;
+		      background: linear-gradient(90deg, #1976d2, #4caf50);
+			  
+		  }
+
+		  /* ================= FOOTER ================= */
+		  .footer {
+		      background: linear-gradient(90deg, #28a745, #1e7e34);
+		      color: white;
+		      padding: 10px 20px;
+		      position: fixed;
+		      bottom: 0;
+		      width: 100%;
+		      display: flex;
+		      justify-content: space-between;
+		      align-items: center;
+		      font-size: 14px;
+		  }
+
+		  /* ========= CLASSICAL MENU THEME ========= */
+
+		  :root {
+		      --main-bg: #003366;     /* navy */
+		      --main-hover: #ffcc00;  /* govt yellow */
+		      --submenu-bg: #004080;
+		      --submenu-hover: #ffcc00;
+		      --text-color: #ffffff;
+		  }
+
+		  #main-menu {
+		      background: var(--main-bg);
+		      border-bottom: 3px solid #002244;
+		  }
+
+		  #main-menu > li {
+		      float: left;
+		      position: relative;
+		  }
+
+		  #main-menu::after {
+		      content: "";
+		      display: block;
+		      clear: both;
+		  }
+
+		  #main-menu > li > a {
+		      padding: 13px 22px;
+		      display: block;
+		      color: var(--text-color);
+		      font-weight: 600;
+		      font-size: 15px;
+		      text-decoration: none;
+		      border-right: 1px solid rgba(255,255,255,0.25);
+		  }
+
+		  #main-menu > li > a:hover {
+		      background: var(--main-hover);
+		      color: #000;
+		  }
+
+		  /* Submenus */
+		  #main-menu ul {
+		      display: none;
+		      position: absolute;
+		      top: 100%;
+		      left: 0;
+		      min-width: 240px;
+		      background: var(--submenu-bg);
+		      border: 1px solid #002244;
+		  }
+
+		  #main-menu li:hover > ul {
+		      display: block;
+		  }
+
+		  #main-menu ul li a {
+		      padding: 10px 18px;
+		      display: block;
+		      color: var(--text-color);
+		      font-size: 14px;
+		      border-bottom: 1px solid rgba(255,255,255,0.2);
+		      text-decoration: none;
+		  }
+
+		  #main-menu ul li a:hover {
+		      background: var(--submenu-hover);
+		      color: #000;
+		  }
+
+		  #main-menu ul ul {
+		      top: 0;
+		      left: 100%;
+		  }
+
+		  /* Remove bullets */
+		  #main-menu,
+		  #main-menu ul,
+		  #main-menu li {
+		      list-style: none;
+		      margin: 0;
+		      padding: 0;
+		  }
+		</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+    <th:block th:replace="~{fragments/header :: header}" />
+</header>
+
+<!-- MENU -->
+<nav>
+    <th:block th:replace="~{fragments/OfficialMenu :: OfficialMenu}" />
+</nav>
+
+<!-- CONTENT -->
+<main class="container-fluid mt-3"
+      layout:fragment="content">
+</main>
+
+<!-- FOOTER -->
+<footer>
+    <th:block th:replace="~{fragments/footer :: footer}" />
+</footer>
+
+<!-- Bootstrap JS -->
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const yearEl = document.getElementById("currentYear");
+        if (yearEl) {
+            yearEl.textContent = new Date().getFullYear();
+        }
+    });
+</script>
+
+
+</body>
+</html>

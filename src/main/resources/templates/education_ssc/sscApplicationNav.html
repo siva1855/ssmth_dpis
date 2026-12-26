@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{layout/OfficialLayout}">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body th:fragment="sscApplicationNav">
+
+	
+     <div class="govt-header position-relative">
+		SSC ( 10th Class ) - Entry Process
+		<!-- Close (✖) icon -->
+		<a th:href="@{/home}" class="position-absolute top-50 end-0 translate-middle-y me-3 text-white close-btn" title="Close">
+		    <i class="fa-solid fa-xmark"></i>
+		</a>
+	</div>
+	
+	
+    <div class="row mt-2 bg-white py-5 employeeMaster">
+       <ul class="nav nav-pills nav-justified">
+        <!-- Loop through steps -->
+        <li class="nav-item" th:each="step, st : ${steps}">
+            <a class="nav-link" th:href="@{${step.url}}"
+                  th:classappend="${st.index < currentIndex} ? ' active done' :
+                   (${step.key == currentStep} ? ' active' : '')">
+               <span th:text="${step.label}"></span>
+            </a>
+        </li>
+       </ul>
+   </div>
+   
+   
+</body>
+</html>

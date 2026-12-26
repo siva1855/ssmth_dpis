@@ -1,0 +1,56 @@
+<div th:fragment="OfficialMenu">
+
+    <div th:if="${session.serviceMenuList != null}">
+        <ul id="main-menu" class="sm sm-blue">
+
+            <!-- LEVEL 1 -->
+            <th:block th:each="service : ${session.serviceMenuList}">
+                <li th:if="${service.parent_id == 0}">
+
+                    <a th:href="@{${service.target}}"
+                       th:text="${service.service_name}">
+                    </a>
+
+                    <!-- LEVEL 2 -->
+                    <ul th:if="${service.is_parent}">
+                        <th:block th:each="submenu : ${session.serviceMenuList}">
+                            <li th:if="${submenu.parent_id == service.service_id}">
+
+                                <a th:href="@{${submenu.target}}"
+                                   th:text="${submenu.service_name}">
+                                </a>
+
+                                <!-- LEVEL 3 -->
+                                <ul th:if="${submenu.is_parent}">
+                                    <th:block th:each="submenu1 : ${session.serviceMenuList}">
+                                        <li th:if="${submenu1.parent_id == submenu.service_id}">
+
+                                            <a th:href="@{${submenu1.target}}"
+                                               th:text="${submenu1.service_name}">
+                                            </a>
+
+                                            <!-- LEVEL 4 -->
+                                            <ul th:if="${submenu1.is_parent}">
+                                                <th:block th:each="submenu2 : ${session.serviceMenuList}">
+                                                    <li th:if="${submenu2.parent_id == submenu1.service_id}">
+                                                        <a th:href="@{${submenu2.target}}"
+                                                           th:text="${submenu2.service_name}">
+                                                        </a>
+                                                    </li>
+                                                </th:block>
+                                            </ul>
+
+                                        </li>
+                                    </th:block>
+                                </ul>
+
+                            </li>
+                        </th:block>
+                    </ul>
+
+                </li>
+            </th:block>
+
+        </ul>
+    </div>
+</div>
