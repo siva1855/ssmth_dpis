@@ -35,6 +35,6 @@ public class IndexController {
 			logger.debug("No active session found for login request");
 		}
 
-		return "index";
+		return "common/index";
 	}
 }

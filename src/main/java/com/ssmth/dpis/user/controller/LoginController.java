@@ -64,7 +64,7 @@ public class LoginController {
 			model.addAttribute("error", "something went wrong");
 			return "redirect:/login";
 		}
-		return "userHomePage";
+		return "common/userHomePage";
 	}
 
 }
