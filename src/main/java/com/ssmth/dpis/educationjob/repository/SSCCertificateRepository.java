@@ -17,4 +17,14 @@ public interface SSCCertificateRepository extends JpaRepository<SSCCertificateEn
 
 	Optional<SSCCertificateEntity> findByIdAndActiveFlgTrue(Long id);
 
+	boolean existsByAddedByAndCertificateTypeNameIgnoreCaseAndActiveFlgTrue(String addedBy,
+			String certificateTypeName);
+
+	boolean existsByAddedByAndCertificateTypeNameIgnoreCaseAndActiveFlgTrueAndIdNot(String addedBy,
+			String certificateTypeName, Long id);
+
+	boolean existsByCertificateTypeNameIgnoreCaseAndActiveFlgTrue(String certificateTypeName);
+
+	boolean existsByCertificateTypeNameIgnoreCaseAndActiveFlgTrueAndIdNot(String certificateTypeName, Long id);
+
 }

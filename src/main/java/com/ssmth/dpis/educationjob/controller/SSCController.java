@@ -35,6 +35,7 @@ import com.ssmth.dpis.educationjob.entity.SSCCertificateEntity;
 import com.ssmth.dpis.educationjob.entity.SSCPhotoEntity;
 import com.ssmth.dpis.educationjob.service.SSCEntryService;
 import com.ssmth.dpis.educationjob.validation.SSCAcademicDetailsValidator;
+import com.ssmth.dpis.educationjob.validation.SSCCertificateValidator;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -50,6 +51,9 @@ public class SSCController {
 
 	@Autowired
 	private SSCAcademicDetailsValidator academicValidator;
+
+	@Autowired
+	private SSCCertificateValidator certificateValidator;
 
 	/* ===== Step definitions ===== */
 	public static final List<SSCStepsDTO> SSC_STEPS = Arrays.asList(
@@ -176,8 +180,14 @@ public class SSCController {
 			HttpServletRequest request, RedirectAttributes redirectAttributes) {
 		logger.info("saveCertificate called with: {}", certDTO);
 		try {
-			boolean isUpdate = (certDTO.getId() != null || certDTO.getCertId() != null);
 			String userId = getLoggedInUserId(request);
+			List<String> validationErrors = certificateValidator.validate(certDTO, certificateFile, userId);
+			if (!validationErrors.isEmpty()) {
+				redirectAttributes.addFlashAttribute("errorMessage", String.join(" ", validationErrors));
+				return "redirect:/ssc/certificatesUpload";
+			}
+
+			boolean isUpdate = (certDTO.getId() != null || certDTO.getCertId() != null);
 			sscEntryService.saveCertificate(certDTO, certificateFile, userId);
 			redirectAttributes.addFlashAttribute("successMessage",
 					isUpdate ? "Certificate updated successfully." : "Certificate uploaded successfully.");
