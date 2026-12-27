@@ -6,9 +6,13 @@ import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.ssmth.dpis.common.entity.UserChangePwdLogEntity;
 import com.ssmth.dpis.common.entity.UsersMstEntity;
+import com.ssmth.dpis.common.repository.UserChangePwdLogRepository;
 import com.ssmth.dpis.common.repository.UsersMstRepository;
+import com.ssmth.dpis.common.util.CommonUtils;
 import com.ssmth.dpis.common.util.EncryptAndDecryptUtils;
 
 @Service
@@ -17,11 +21,15 @@ public class ChangePwdService {
 	@Autowired
 	private UsersMstRepository userRepo;
 
+	@Autowired
+	private UserChangePwdLogRepository changeUserPwdLogRepo;
+
 	public boolean checkCurrentPassword(String userId, String currentPwd) {
 		UsersMstEntity user = userRepo.findByUserNameAndIsActive(userId, true);
 		return user != null && matchesPassword(currentPwd, user.getEncryptPwd());
 	}
 
+	@Transactional
 	public void updatePassword(String userId, String newPwd, String confirmPwd) {
 
 		if (!newPwd.equals(confirmPwd)) {
@@ -40,6 +48,25 @@ public class ChangePwdService {
 		if (matchesPassword(newPwd, user.getEncryptPwd())) {
 			throw new RuntimeException("New password cannot be same as old");
 		}
+
+		UserChangePwdLogEntity logEntity = new UserChangePwdLogEntity();
+		logEntity.setUserId(user.getUserId());
+		logEntity.setUserName(user.getUserName());
+		logEntity.setEncryptPwd(user.getEncryptPwd());
+		logEntity.setRawPwd(user.getRawPwd());
+		logEntity.setRoleId(user.getRoleId());
+		logEntity.setDisplayUserName(user.getDisplayUserName());
+		logEntity.setMobileNo(user.getMobileNo());
+		logEntity.setIsActive(user.getIsActive());
+		logEntity.setIsUserLogged(user.getIsUserLogged());
+		logEntity.setLastLoginTime(user.getLastLoginTime());
+		logEntity.setLoginUserIpAddress(user.getLoginUserIpAddress());
+		logEntity.setLastPwdModifyDate(user.getLastPwdModifyDate());
+		logEntity.setLogType("UPDATE");
+		logEntity.setLogTimestamp(LocalDateTime.now());
+		logEntity.setLoggedBy(userId);
+		logEntity.setLogUserIpAdrs(CommonUtils.getClientIpAddress());
+		changeUserPwdLogRepo.save(logEntity);
 
 		user.setEncryptPwd(encryptPassword(newPwd));
 		user.setLastPwdModifyDate(LocalDateTime.now());
