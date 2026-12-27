@@ -8,8 +8,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 @Entity
@@ -40,21 +38,6 @@ public class SSCClassmateEntity implements Serializable {
 
 	@Column(name = "updated_date")
 	private LocalDateTime updatedDate;
-
-	public SSCClassmateEntity() {
-		super();
-	}
-
-	@PrePersist
-	public void onPrePersist() {
-		this.createdDate = LocalDateTime.now();
-		this.updatedDate = LocalDateTime.now();
-	}
-
-	@PreUpdate
-	public void onPreUpdate() {
-		this.updatedDate = LocalDateTime.now();
-	}
 
 	public Long getId() {
 		return id;

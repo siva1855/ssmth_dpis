@@ -876,6 +876,30 @@
 	}
 </script>
 
+<!-- ===== SweetAlert Flash Messages ===== -->
+<script th:inline="javascript">
+	document.addEventListener('DOMContentLoaded', function () {
+		const successMessage = /*[[${successMessage}]]*/ null;
+		const errorMessage = /*[[${errorMessage}]]*/ null;
+
+		if (successMessage) {
+			Swal.fire({
+				icon: 'success',
+				title: 'Success',
+				text: successMessage,
+				confirmButtonColor: '#1a4d8f'
+			});
+		} else if (errorMessage) {
+			Swal.fire({
+				icon: 'error',
+				title: 'Error',
+				text: errorMessage,
+				confirmButtonColor: '#1a4d8f'
+			});
+		}
+	});
+</script>
+
 <br/><br/>
 </section>
 </body>

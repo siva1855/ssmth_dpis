@@ -21,10 +21,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.ssmth.dpis.common.entity.CertificateTypeMstEntity;
+import com.ssmth.dpis.common.exception.FileHandlingException;
 import com.ssmth.dpis.educationjob.dto.SSCAcademicDetailsDTO;
 import com.ssmth.dpis.educationjob.dto.SSCCertificateDTO;
 import com.ssmth.dpis.educationjob.dto.SSCClassmateDTO;
@@ -48,10 +49,10 @@ public class SSCController {
 
 	/* ===== Step definitions ===== */
 	public static final List<SSCStepsDTO> SSC_STEPS = Arrays.asList(
-			new SSCStepsDTO("academicInfo",      "/ssc/academicDetails",    "Academic Details"),
-			new SSCStepsDTO("certificatesInfo",  "/ssc/certificatesUpload", "Certificates Upload"),
-			new SSCStepsDTO("classmatesInfo",    "/ssc/classmates",         "Classmate Details"),
-			new SSCStepsDTO("uploadPhotosInfo",  "/ssc/uploadPhotos",       "Upload Photos"));
+			new SSCStepsDTO("academicInfo", "/ssc/academicDetails", "Academic Details"),
+			new SSCStepsDTO("certificatesInfo", "/ssc/certificatesUpload", "Certificates Upload"),
+			new SSCStepsDTO("classmatesInfo", "/ssc/classmates", "Classmate Details"),
+			new SSCStepsDTO("uploadPhotosInfo", "/ssc/uploadPhotos", "Upload Photos"));
 
 	@ModelAttribute("steps")
 	public List<SSCStepsDTO> steps() {
@@ -87,9 +88,11 @@ public class SSCController {
 		return null;
 	}
 
-	/* ================================================================
-	   TAB 1 – Academic Details
-	   ================================================================ */
+	/*
+	 * ================================================================ TAB 1 –
+	 * Academic Details
+	 * ================================================================
+	 */
 
 	@GetMapping("/academicDetails")
 	public String academicDetails(Model model, HttpServletRequest request) {
@@ -107,10 +110,20 @@ public class SSCController {
 
 	/** Save (Add / Update) Academic Details */
 	@PostMapping("/saveAcademic")
-	public String saveAcademic(@ModelAttribute SSCAcademicDetailsDTO academicDTO, HttpServletRequest request) {
+	public String saveAcademic(@ModelAttribute SSCAcademicDetailsDTO academicDTO, HttpServletRequest request,
+			RedirectAttributes redirectAttributes) {
 		logger.info("saveAcademic called with: {}", academicDTO);
-		String userId = getLoggedInUserId(request);
-		sscEntryService.saveAcademicDetails(academicDTO, userId);
+		try {
+			boolean isUpdate = (academicDTO.getId() != null);
+			String userId = getLoggedInUserId(request);
+			sscEntryService.saveAcademicDetails(academicDTO, userId);
+			redirectAttributes.addFlashAttribute("successMessage",
+					isUpdate ? "Academic details updated successfully." : "Academic details saved successfully.");
+		} catch (Exception e) {
+			logger.error("Error saving academic details: {}", e.getMessage(), e);
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Unable to save academic details. Please try again.");
+		}
 		return "redirect:/ssc/academicDetails";
 	}
 
@@ -127,14 +140,23 @@ public class SSCController {
 
 	/** Delete Academic record */
 	@GetMapping("/academicDetails/delete/{id}")
-	public String deleteAcademic(@PathVariable Long id) {
-		sscEntryService.deleteAcademicDetails(id);
+	public String deleteAcademic(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+		try {
+			sscEntryService.deleteAcademicDetails(id);
+			redirectAttributes.addFlashAttribute("successMessage", "Academic details deleted successfully.");
+		} catch (Exception e) {
+			logger.error("Error deleting academic details id {}: {}", id, e.getMessage(), e);
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Unable to delete academic details. Please try again.");
+		}
 		return "redirect:/ssc/academicDetails";
 	}
 
-	/* ================================================================
-	   TAB 2 – Certificates Upload
-	   ================================================================ */
+	/*
+	 * ================================================================ TAB 2 –
+	 * Certificates Upload
+	 * ================================================================
+	 */
 
 	@GetMapping("/certificatesUpload")
 	public String certificatesUpload(Model model, HttpServletRequest request) {
@@ -152,13 +174,24 @@ public class SSCController {
 
 	/** Save (Add / Update) Certificate */
 	@PostMapping("/saveCertificate")
-	public String saveCertificate(
-			@ModelAttribute SSCCertificateDTO certDTO,
+	public String saveCertificate(@ModelAttribute SSCCertificateDTO certDTO,
 			@RequestParam(value = "certificateFile", required = false) MultipartFile certificateFile,
-			HttpServletRequest request) {
+			HttpServletRequest request, RedirectAttributes redirectAttributes) {
 		logger.info("saveCertificate called with: {}", certDTO);
-		String userId = getLoggedInUserId(request);
-		sscEntryService.saveCertificate(certDTO, certificateFile, userId);
+		try {
+			boolean isUpdate = (certDTO.getId() != null || certDTO.getCertId() != null);
+			String userId = getLoggedInUserId(request);
+			sscEntryService.saveCertificate(certDTO, certificateFile, userId);
+			redirectAttributes.addFlashAttribute("successMessage",
+					isUpdate ? "Certificate updated successfully." : "Certificate uploaded successfully.");
+		} catch (FileHandlingException e) {
+			logger.warn("Certificate validation/upload error: {}", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+		} catch (Exception e) {
+			logger.error("Error saving certificate: {}", e.getMessage(), e);
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Unable to save certificate. Please try again.");
+		}
 		return "redirect:/ssc/certificatesUpload";
 	}
 
@@ -175,8 +208,15 @@ public class SSCController {
 
 	/** Delete Certificate record */
 	@GetMapping("/certificate/delete/{id}")
-	public String deleteCertificate(@PathVariable Long id) {
-		sscEntryService.deleteCertificate(id);
+	public String deleteCertificate(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+		try {
+			sscEntryService.deleteCertificate(id);
+			redirectAttributes.addFlashAttribute("successMessage", "Certificate deleted successfully.");
+		} catch (Exception e) {
+			logger.error("Error deleting certificate id {}: {}", id, e.getMessage(), e);
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Unable to delete certificate. Please try again.");
+		}
 		return "redirect:/ssc/certificatesUpload";
 	}
 
@@ -185,7 +225,8 @@ public class SSCController {
 	@ResponseBody
 	public ResponseEntity<byte[]> viewCertificate(@PathVariable Long id) {
 		SSCCertificateEntity cert = sscEntryService.getCertificateEntity(id);
-		if (cert != null && cert.getFileData() != null) {
+		byte[] fileData = sscEntryService.getCertificateFileBytes(cert);
+		if (cert != null && fileData != null) {
 			MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
 			if (cert.getFileType() != null) {
 				try {
@@ -193,17 +234,19 @@ public class SSCController {
 				} catch (Exception ignored) {
 				}
 			}
-			return ResponseEntity.ok()
-					.contentType(mediaType)
-					.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + cert.getFileName() + "\"")
-					.body(cert.getFileData());
+			String fileName = sscEntryService.extractFileName(cert.getFilePath());
+			return ResponseEntity.ok().contentType(mediaType)
+					.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + (fileName != null ? fileName : "certificate") + "\"")
+					.body(fileData);
 		}
 		return ResponseEntity.notFound().build();
 	}
 
-	/* ================================================================
-	   TAB 3 – Classmate Details
-	   ================================================================ */
+	/*
+	 * ================================================================ TAB 3 –
+	 * Classmate Details
+	 * ================================================================
+	 */
 
 	@GetMapping("/classmates")
 	public String classmates(Model model, HttpServletRequest request) {
@@ -218,10 +261,20 @@ public class SSCController {
 
 	/** Save (Add / Update) Classmate */
 	@PostMapping("/saveClassmate")
-	public String saveClassmate(@ModelAttribute SSCClassmateDTO classmateDTO, HttpServletRequest request) {
+	public String saveClassmate(@ModelAttribute SSCClassmateDTO classmateDTO, HttpServletRequest request,
+			RedirectAttributes redirectAttributes) {
 		logger.info("saveClassmate called with: {}", classmateDTO);
-		String userId = getLoggedInUserId(request);
-		sscEntryService.saveClassmate(classmateDTO, userId);
+		try {
+			boolean isUpdate = (classmateDTO.getId() != null || classmateDTO.getCmId() != null);
+			String userId = getLoggedInUserId(request);
+			sscEntryService.saveClassmate(classmateDTO, userId);
+			redirectAttributes.addFlashAttribute("successMessage",
+					isUpdate ? "Classmate details updated successfully." : "Classmate details saved successfully.");
+		} catch (Exception e) {
+			logger.error("Error saving classmate details: {}", e.getMessage(), e);
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Unable to save classmate details. Please try again.");
+		}
 		return "redirect:/ssc/classmates";
 	}
 
@@ -238,14 +291,23 @@ public class SSCController {
 
 	/** Delete Classmate record */
 	@GetMapping("/classmate/delete/{id}")
-	public String deleteClassmate(@PathVariable Long id) {
-		sscEntryService.deleteClassmate(id);
+	public String deleteClassmate(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+		try {
+			sscEntryService.deleteClassmate(id);
+			redirectAttributes.addFlashAttribute("successMessage", "Classmate details deleted successfully.");
+		} catch (Exception e) {
+			logger.error("Error deleting classmate id {}: {}", id, e.getMessage(), e);
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Unable to delete classmate details. Please try again.");
+		}
 		return "redirect:/ssc/classmates";
 	}
 
-	/* ================================================================
-	   TAB 4 – Upload Photos
-	   ================================================================ */
+	/*
+	 * ================================================================ TAB 4 –
+	 * Upload Photos
+	 * ================================================================
+	 */
 
 	@GetMapping("/uploadPhotos")
 	public String uploadPhotos(Model model, HttpServletRequest request) {
@@ -260,13 +322,24 @@ public class SSCController {
 
 	/** Save (Add / Update) Photo */
 	@PostMapping("/savePhoto")
-	public String savePhoto(
-			@ModelAttribute SSCPhotoDTO photoDTO,
-			@RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
-			HttpServletRequest request) {
+	public String savePhoto(@ModelAttribute SSCPhotoDTO photoDTO,
+			@RequestParam(value = "photoFile", required = false) MultipartFile photoFile, HttpServletRequest request,
+			RedirectAttributes redirectAttributes) {
 		logger.info("savePhoto called with: {}", photoDTO);
-		String userId = getLoggedInUserId(request);
-		sscEntryService.savePhoto(photoDTO, photoFile, userId);
+		try {
+			boolean isUpdate = (photoDTO.getId() != null || photoDTO.getPhotoId() != null);
+			String userId = getLoggedInUserId(request);
+			sscEntryService.savePhoto(photoDTO, photoFile, userId);
+			redirectAttributes.addFlashAttribute("successMessage",
+					isUpdate ? "Photo updated successfully." : "Photo uploaded successfully.");
+		} catch (FileHandlingException e) {
+			logger.warn("Photo validation/upload error: {}", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+		} catch (Exception e) {
+			logger.error("Error saving photo: {}", e.getMessage(), e);
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Unable to save photo. Please try again.");
+		}
 		return "redirect:/ssc/uploadPhotos";
 	}
 
@@ -283,8 +356,15 @@ public class SSCController {
 
 	/** Delete Photo record */
 	@GetMapping("/photo/delete/{id}")
-	public String deletePhoto(@PathVariable Long id) {
-		sscEntryService.deletePhoto(id);
+	public String deletePhoto(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+		try {
+			sscEntryService.deletePhoto(id);
+			redirectAttributes.addFlashAttribute("successMessage", "Photo deleted successfully.");
+		} catch (Exception e) {
+			logger.error("Error deleting photo id {}: {}", id, e.getMessage(), e);
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Unable to delete photo. Please try again.");
+		}
 		return "redirect:/ssc/uploadPhotos";
 	}
 
@@ -301,8 +381,7 @@ public class SSCController {
 				} catch (Exception ignored) {
 				}
 			}
-			return ResponseEntity.ok()
-					.contentType(mediaType)
+			return ResponseEntity.ok().contentType(mediaType)
 					.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + photo.getFileName() + "\"")
 					.body(photo.getFileData());
 		}

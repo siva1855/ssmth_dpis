@@ -8,8 +8,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 @Entity
@@ -22,30 +20,27 @@ public class SSCCertificateEntity implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id")
 	private Long id;
+	
+	@Column(name = "ht_no", length = 50,nullable = false)
+	private String hallticketNo;
 
-	@Column(name = "certificate_type_id", nullable = false)
+	@Column(name = "cert_type_id", nullable = false)
 	private Integer certificateTypeId;
 
-	@Column(name = "certificate_type_name", length = 150)
+	@Column(name = "cert_type_name", length = 150)
 	private String certificateTypeName;
-
-	@Column(name = "file_name", length = 255)
-	private String fileName;
 
 	@Column(name = "file_type", length = 100)
 	private String fileType;
 
-	@Column(name = "file_size")
+	@Column(name = "file_size_kb")
 	private Long fileSize;
 
 	@Column(name = "file_path", length = 500)
 	private String filePath;
 
-	@Column(name = "file_data")
-	private byte[] fileData;
-
-	@Column(name = "upload_date", length = 50)
-	private String uploadDate;
+	@Column(name = "active_flg")
+	private boolean activeFlg;
 
 	@Column(name = "user_id", length = 50)
 	private String userId;
@@ -56,20 +51,8 @@ public class SSCCertificateEntity implements Serializable {
 	@Column(name = "updated_date")
 	private LocalDateTime updatedDate;
 
-	public SSCCertificateEntity() {
-		super();
-	}
-
-	@PrePersist
-	public void onPrePersist() {
-		this.createdDate = LocalDateTime.now();
-		this.updatedDate = LocalDateTime.now();
-	}
-
-	@PreUpdate
-	public void onPreUpdate() {
-		this.updatedDate = LocalDateTime.now();
-	}
+	@Column(name = "user_ip_adrs")
+	private String userIPAddress;
 
 	public Long getId() {
 		return id;
@@ -77,6 +60,14 @@ public class SSCCertificateEntity implements Serializable {
 
 	public void setId(Long id) {
 		this.id = id;
+	}
+
+	public String getHallticketNo() {
+		return hallticketNo;
+	}
+
+	public void setHallticketNo(String hallticketNo) {
+		this.hallticketNo = hallticketNo;
 	}
 
 	public Integer getCertificateTypeId() {
@@ -93,14 +84,6 @@ public class SSCCertificateEntity implements Serializable {
 
 	public void setCertificateTypeName(String certificateTypeName) {
 		this.certificateTypeName = certificateTypeName;
-	}
-
-	public String getFileName() {
-		return fileName;
-	}
-
-	public void setFileName(String fileName) {
-		this.fileName = fileName;
 	}
 
 	public String getFileType() {
@@ -127,20 +110,12 @@ public class SSCCertificateEntity implements Serializable {
 		this.filePath = filePath;
 	}
 
-	public byte[] getFileData() {
-		return fileData;
+	public boolean isActiveFlg() {
+		return activeFlg;
 	}
 
-	public void setFileData(byte[] fileData) {
-		this.fileData = fileData;
-	}
-
-	public String getUploadDate() {
-		return uploadDate;
-	}
-
-	public void setUploadDate(String uploadDate) {
-		this.uploadDate = uploadDate;
+	public void setActiveFlg(boolean activeFlg) {
+		this.activeFlg = activeFlg;
 	}
 
 	public String getUserId() {
@@ -165,6 +140,14 @@ public class SSCCertificateEntity implements Serializable {
 
 	public void setUpdatedDate(LocalDateTime updatedDate) {
 		this.updatedDate = updatedDate;
+	}
+
+	public String getUserIPAddress() {
+		return userIPAddress;
+	}
+
+	public void setUserIPAddress(String userIPAddress) {
+		this.userIPAddress = userIPAddress;
 	}
 
 }

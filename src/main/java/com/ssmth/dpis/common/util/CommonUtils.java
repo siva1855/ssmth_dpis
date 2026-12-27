@@ -8,9 +8,12 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import jakarta.persistence.Tuple;
 import jakarta.persistence.TupleElement;
+import jakarta.servlet.http.HttpServletRequest;
 
 public class CommonUtils {
 
@@ -37,6 +40,28 @@ public class CommonUtils {
 			result.add(tempMap);
 		}
 		return result;
+	}
+	
+	public static String getClientIpAddress() {
+		try {
+			ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+			if (attrs == null) {
+				return null;
+			}
+			HttpServletRequest request = attrs.getRequest();
+			String xForwardedFor = request.getHeader("X-Forwarded-For");
+			if (xForwardedFor != null && !xForwardedFor.isBlank() && !"unknown".equalsIgnoreCase(xForwardedFor)) {
+				return xForwardedFor.split(",")[0].trim();
+			}
+			String xRealIp = request.getHeader("X-Real-IP");
+			if (xRealIp != null && !xRealIp.isBlank() && !"unknown".equalsIgnoreCase(xRealIp)) {
+				return xRealIp.trim();
+			}
+			return request.getRemoteAddr();
+		} catch (Exception e) {
+			logger.warn("Unable to resolve client IP address: {}", e.getMessage());
+			return null;
+		}
 	}
 	
 	
