@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 import lombok.Data;
 
 @Entity
-@Table(name = "dpis_role_services_mapping_mst")
+@Table(name = "dpis_adm_role_services_mapping_mst")
 @Data
 public class RoleServicesMappingMstEntity {
 	

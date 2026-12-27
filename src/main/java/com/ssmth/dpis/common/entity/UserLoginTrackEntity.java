@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 
 
 @Entity
-@Table(name = "dpis_user_login_track")
+@Table(name = "dpis_adm_user_login_track")
 public class UserLoginTrackEntity {
 
 	@Id

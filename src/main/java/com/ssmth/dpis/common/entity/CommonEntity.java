@@ -7,7 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "dpis_common")
+@Table(name = "dpis_adm_common")
 public class CommonEntity {
 
 	@Id

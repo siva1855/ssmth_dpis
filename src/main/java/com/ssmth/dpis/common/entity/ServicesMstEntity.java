@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 import lombok.Data;
 
 @Entity
-@Table(name = "dpis_services_mst")
+@Table(name = "dpis_adm_services_mst")
 @Data
 public class ServicesMstEntity {
 

@@ -3,7 +3,7 @@ package com.ssmth.dpis.common.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "dpis_roles_mst", uniqueConstraints = { @UniqueConstraint(columnNames = "role_name") })
+@Table(name = "dpis_adm_roles_mst", uniqueConstraints = { @UniqueConstraint(columnNames = "role_name") })
 
 public class RolesMstEntity {
 

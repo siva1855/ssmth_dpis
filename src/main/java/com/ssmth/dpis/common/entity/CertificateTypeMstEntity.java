@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
-@Table(name = "dpis_certificate_type_mst")
+@Table(name = "dpis_edu_certificate_type_mst")
 public class CertificateTypeMstEntity {
 
 	@Id

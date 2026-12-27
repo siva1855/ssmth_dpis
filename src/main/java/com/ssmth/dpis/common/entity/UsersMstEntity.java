@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "dpis_users_mst")
+@Table(name = "dpis_adm_users_mst")
 public class UsersMstEntity {
 
 	@Id
