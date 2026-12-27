@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "dpis_ssc_classmates")
+@Table(name = "dpis_edu_ssc_classmates")
 public class SSCClassmateEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -20,6 +20,12 @@ public class SSCClassmateEntity implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id")
 	private Long id;
+
+	@Column(name = "rel_ht_no", length = 50, nullable = false)
+	private String relationHallticketNo;
+
+	@Column(name = "ht_no", length = 50, nullable = false)
+	private String hallTicketNo;
 
 	@Column(name = "name", length = 100, nullable = false)
 	private String name;
@@ -30,8 +36,20 @@ public class SSCClassmateEntity implements Serializable {
 	@Column(name = "gender", length = 15, nullable = false)
 	private String gender;
 
-	@Column(name = "user_id", length = 50)
-	private String userId;
+	@Column(name = "present_comm_adrs", columnDefinition = "TEXT", nullable = false)
+	private String presentCommAdrs;
+
+	@Column(name = "present_occupation", columnDefinition = "TEXT", nullable = false)
+	private String presentOccupation;
+
+	@Column(name = "is_alive", nullable = false)
+	private boolean isAlive;
+
+	@Column(name = "active_flg")
+	private boolean activeFlg;
+
+	@Column(name = "added_by", length = 50)
+	private String addedBy;
 
 	@Column(name = "created_date")
 	private LocalDateTime createdDate;
@@ -39,12 +57,31 @@ public class SSCClassmateEntity implements Serializable {
 	@Column(name = "updated_date")
 	private LocalDateTime updatedDate;
 
+	@Column(name = "user_ip_adrs")
+	private String userIPAddress;
+
 	public Long getId() {
 		return id;
 	}
 
 	public void setId(Long id) {
 		this.id = id;
+	}
+
+	public String getRelationHallticketNo() {
+		return relationHallticketNo;
+	}
+
+	public void setRelationHallticketNo(String relationHallticketNo) {
+		this.relationHallticketNo = relationHallticketNo;
+	}
+
+	public String getHallTicketNo() {
+		return hallTicketNo;
+	}
+
+	public void setHallTicketNo(String hallTicketNo) {
+		this.hallTicketNo = hallTicketNo;
 	}
 
 	public String getName() {
@@ -71,12 +108,44 @@ public class SSCClassmateEntity implements Serializable {
 		this.gender = gender;
 	}
 
-	public String getUserId() {
-		return userId;
+	public String getPresentCommAdrs() {
+		return presentCommAdrs;
 	}
 
-	public void setUserId(String userId) {
-		this.userId = userId;
+	public void setPresentCommAdrs(String presentCommAdrs) {
+		this.presentCommAdrs = presentCommAdrs;
+	}
+
+	public String getPresentOccupation() {
+		return presentOccupation;
+	}
+
+	public void setPresentOccupation(String presentOccupation) {
+		this.presentOccupation = presentOccupation;
+	}
+
+	public boolean isAlive() {
+		return isAlive;
+	}
+
+	public void setAlive(boolean isAlive) {
+		this.isAlive = isAlive;
+	}
+
+	public boolean isActiveFlg() {
+		return activeFlg;
+	}
+
+	public void setActiveFlg(boolean activeFlg) {
+		this.activeFlg = activeFlg;
+	}
+
+	public String getAddedBy() {
+		return addedBy;
+	}
+
+	public void setAddedBy(String addedBy) {
+		this.addedBy = addedBy;
 	}
 
 	public LocalDateTime getCreatedDate() {
@@ -93,6 +162,14 @@ public class SSCClassmateEntity implements Serializable {
 
 	public void setUpdatedDate(LocalDateTime updatedDate) {
 		this.updatedDate = updatedDate;
+	}
+
+	public String getUserIPAddress() {
+		return userIPAddress;
+	}
+
+	public void setUserIPAddress(String userIPAddress) {
+		this.userIPAddress = userIPAddress;
 	}
 
 }

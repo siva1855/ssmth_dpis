@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "dpis_ssc_certificates")
+@Table(name = "dpis_edu_ssc_certificates")
 public class SSCCertificateEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -20,12 +20,9 @@ public class SSCCertificateEntity implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id")
 	private Long id;
-	
-	@Column(name = "ht_no", length = 50,nullable = false)
-	private String hallticketNo;
 
-	@Column(name = "cert_type_id", nullable = false)
-	private Integer certificateTypeId;
+	@Column(name = "ht_no", length = 50, nullable = false)
+	private String hallticketNo;
 
 	@Column(name = "cert_type_name", length = 150)
 	private String certificateTypeName;
@@ -42,8 +39,8 @@ public class SSCCertificateEntity implements Serializable {
 	@Column(name = "active_flg")
 	private boolean activeFlg;
 
-	@Column(name = "user_id", length = 50)
-	private String userId;
+	@Column(name = "added_by", length = 50)
+	private String addedBy;
 
 	@Column(name = "created_date")
 	private LocalDateTime createdDate;
@@ -68,14 +65,6 @@ public class SSCCertificateEntity implements Serializable {
 
 	public void setHallticketNo(String hallticketNo) {
 		this.hallticketNo = hallticketNo;
-	}
-
-	public Integer getCertificateTypeId() {
-		return certificateTypeId;
-	}
-
-	public void setCertificateTypeId(Integer certificateTypeId) {
-		this.certificateTypeId = certificateTypeId;
 	}
 
 	public String getCertificateTypeName() {
@@ -118,12 +107,12 @@ public class SSCCertificateEntity implements Serializable {
 		this.activeFlg = activeFlg;
 	}
 
-	public String getUserId() {
-		return userId;
+	public String getAddedBy() {
+		return addedBy;
 	}
 
-	public void setUserId(String userId) {
-		this.userId = userId;
+	public void setAddedBy(String addedBy) {
+		this.addedBy = addedBy;
 	}
 
 	public LocalDateTime getCreatedDate() {

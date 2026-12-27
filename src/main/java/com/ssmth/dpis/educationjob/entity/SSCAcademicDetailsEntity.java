@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "dpis_ssc_academic_details")
+@Table(name = "dpis_edu_ssc_academic_details")
 public class SSCAcademicDetailsEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -21,13 +21,25 @@ public class SSCAcademicDetailsEntity implements Serializable {
 	@Column(name = "id")
 	private Long id;
 
-	@Column(name = "candidate_name", length = 100, nullable = false)
+	@Column(name = "cand_name", length = 100, nullable = false)
 	private String candidateName;
 
-	@Column(name = "date_of_birth", length = 20, nullable = false)
+	@Column(name = "cand_father_name", length = 100, nullable = false)
+	private String candidateFatherName;
+
+	@Column(name = "cand_mother_name", length = 100, nullable = false)
+	private String candidateMotherName;
+
+	@Column(name = "gender", length = 10, nullable = false)
+	private String gender;
+
+	@Column(name = "dob", length = 20, nullable = false)
 	private String dateOfBirth;
 
-	@Column(name = "hall_ticket_no", length = 50, nullable = false)
+	@Column(name = "ssc_exam", length = 20, nullable = false)
+	private String sscPassedExamination;
+
+	@Column(name = "ht_no", length = 50, nullable = false)
 	private String hallTicketNo;
 
 	@Column(name = "batch_year", length = 20, nullable = false)
@@ -42,7 +54,7 @@ public class SSCAcademicDetailsEntity implements Serializable {
 	@Column(name = "school_name", length = 200, nullable = false)
 	private String schoolName;
 
-	@Column(name = "school_address", length = 500, nullable = false)
+	@Column(name = "school_adrs", length = 500, nullable = false)
 	private String schoolAddress;
 
 	@Column(name = "total_marks")
@@ -54,14 +66,20 @@ public class SSCAcademicDetailsEntity implements Serializable {
 	@Column(name = "percentage")
 	private Double percentage;
 
-	@Column(name = "user_id", length = 50)
-	private String userId;
+	@Column(name = "active_flg")
+	private boolean activeFlg;
+
+	@Column(name = "added_by", length = 50)
+	private String addedBy;
 
 	@Column(name = "created_date")
 	private LocalDateTime createdDate;
 
 	@Column(name = "updated_date")
 	private LocalDateTime updatedDate;
+
+	@Column(name = "user_ip_adrs")
+	private String userIPAddress;
 
 	public Long getId() {
 		return id;
@@ -79,12 +97,44 @@ public class SSCAcademicDetailsEntity implements Serializable {
 		this.candidateName = candidateName;
 	}
 
+	public String getCandidateFatherName() {
+		return candidateFatherName;
+	}
+
+	public void setCandidateFatherName(String candidateFatherName) {
+		this.candidateFatherName = candidateFatherName;
+	}
+
+	public String getCandidateMotherName() {
+		return candidateMotherName;
+	}
+
+	public void setCandidateMotherName(String candidateMotherName) {
+		this.candidateMotherName = candidateMotherName;
+	}
+
+	public String getGender() {
+		return gender;
+	}
+
+	public void setGender(String gender) {
+		this.gender = gender;
+	}
+
 	public String getDateOfBirth() {
 		return dateOfBirth;
 	}
 
 	public void setDateOfBirth(String dateOfBirth) {
 		this.dateOfBirth = dateOfBirth;
+	}
+
+	public String getSscPassedExamination() {
+		return sscPassedExamination;
+	}
+
+	public void setSscPassedExamination(String sscPassedExamination) {
+		this.sscPassedExamination = sscPassedExamination;
 	}
 
 	public String getHallTicketNo() {
@@ -159,12 +209,20 @@ public class SSCAcademicDetailsEntity implements Serializable {
 		this.percentage = percentage;
 	}
 
-	public String getUserId() {
-		return userId;
+	public boolean isActiveFlg() {
+		return activeFlg;
 	}
 
-	public void setUserId(String userId) {
-		this.userId = userId;
+	public void setActiveFlg(boolean activeFlg) {
+		this.activeFlg = activeFlg;
+	}
+
+	public String getAddedBy() {
+		return addedBy;
+	}
+
+	public void setAddedBy(String addedBy) {
+		this.addedBy = addedBy;
 	}
 
 	public LocalDateTime getCreatedDate() {
@@ -181,6 +239,14 @@ public class SSCAcademicDetailsEntity implements Serializable {
 
 	public void setUpdatedDate(LocalDateTime updatedDate) {
 		this.updatedDate = updatedDate;
+	}
+
+	public String getUserIPAddress() {
+		return userIPAddress;
+	}
+
+	public void setUserIPAddress(String userIPAddress) {
+		this.userIPAddress = userIPAddress;
 	}
 
 }

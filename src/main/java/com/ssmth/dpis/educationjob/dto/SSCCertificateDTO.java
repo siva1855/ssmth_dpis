@@ -10,6 +10,7 @@ public class SSCCertificateDTO implements Serializable {
 
 	private Long id;
 	private Long certId;
+	private String hallticketNo;
 	private Integer certificateTypeId;
 	private String certificateTypeName;
 	private String fileName;
@@ -55,6 +56,14 @@ public class SSCCertificateDTO implements Serializable {
 		if (this.id == null) {
 			this.id = certId;
 		}
+	}
+
+	public String getHallticketNo() {
+		return hallticketNo;
+	}
+
+	public void setHallticketNo(String hallticketNo) {
+		this.hallticketNo = hallticketNo;
 	}
 
 	public Integer getCertificateTypeId() {

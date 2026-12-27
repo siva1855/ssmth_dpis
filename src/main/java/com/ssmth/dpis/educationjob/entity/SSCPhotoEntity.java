@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "dpis_ssc_photos")
+@Table(name = "dpis_edu_ssc_photos")
 public class SSCPhotoEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -21,11 +21,11 @@ public class SSCPhotoEntity implements Serializable {
 	@Column(name = "id")
 	private Long id;
 
+	@Column(name = "rel_ht_no", length = 50, nullable = false)
+	private String relationHallticketNo;
+
 	@Column(name = "title", length = 150, nullable = false)
 	private String title;
-
-	@Column(name = "file_name", length = 255)
-	private String fileName;
 
 	@Column(name = "file_type", length = 100)
 	private String fileType;
@@ -36,20 +36,20 @@ public class SSCPhotoEntity implements Serializable {
 	@Column(name = "file_path", length = 500)
 	private String filePath;
 
-	@Column(name = "file_data")
-	private byte[] fileData;
+	@Column(name = "active_flg")
+	private boolean activeFlg;
 
-	@Column(name = "upload_date", length = 50)
-	private String uploadDate;
-
-	@Column(name = "user_id", length = 50)
-	private String userId;
+	@Column(name = "added_by", length = 50)
+	private String addedBy;
 
 	@Column(name = "created_date")
 	private LocalDateTime createdDate;
 
 	@Column(name = "updated_date")
 	private LocalDateTime updatedDate;
+
+	@Column(name = "user_ip_adrs")
+	private String userIPAddress;
 
 	public Long getId() {
 		return id;
@@ -59,20 +59,20 @@ public class SSCPhotoEntity implements Serializable {
 		this.id = id;
 	}
 
+	public String getRelationHallticketNo() {
+		return relationHallticketNo;
+	}
+
+	public void setRelationHallticketNo(String relationHallticketNo) {
+		this.relationHallticketNo = relationHallticketNo;
+	}
+
 	public String getTitle() {
 		return title;
 	}
 
 	public void setTitle(String title) {
 		this.title = title;
-	}
-
-	public String getFileName() {
-		return fileName;
-	}
-
-	public void setFileName(String fileName) {
-		this.fileName = fileName;
 	}
 
 	public String getFileType() {
@@ -99,28 +99,20 @@ public class SSCPhotoEntity implements Serializable {
 		this.filePath = filePath;
 	}
 
-	public byte[] getFileData() {
-		return fileData;
+	public boolean isActiveFlg() {
+		return activeFlg;
 	}
 
-	public void setFileData(byte[] fileData) {
-		this.fileData = fileData;
+	public void setActiveFlg(boolean activeFlg) {
+		this.activeFlg = activeFlg;
 	}
 
-	public String getUploadDate() {
-		return uploadDate;
+	public String getAddedBy() {
+		return addedBy;
 	}
 
-	public void setUploadDate(String uploadDate) {
-		this.uploadDate = uploadDate;
-	}
-
-	public String getUserId() {
-		return userId;
-	}
-
-	public void setUserId(String userId) {
-		this.userId = userId;
+	public void setAddedBy(String addedBy) {
+		this.addedBy = addedBy;
 	}
 
 	public LocalDateTime getCreatedDate() {
@@ -137,6 +129,14 @@ public class SSCPhotoEntity implements Serializable {
 
 	public void setUpdatedDate(LocalDateTime updatedDate) {
 		this.updatedDate = updatedDate;
+	}
+
+	public String getUserIPAddress() {
+		return userIPAddress;
+	}
+
+	public void setUserIPAddress(String userIPAddress) {
+		this.userIPAddress = userIPAddress;
 	}
 
 }

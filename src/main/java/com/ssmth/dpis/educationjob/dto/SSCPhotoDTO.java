@@ -10,6 +10,7 @@ public class SSCPhotoDTO implements Serializable {
 
 	private Long id;
 	private Long photoId;
+	private String relationHallticketNo;
 	private String title;
 	private String fileName;
 	private String filePath;
@@ -52,6 +53,14 @@ public class SSCPhotoDTO implements Serializable {
 		if (this.id == null) {
 			this.id = photoId;
 		}
+	}
+
+	public String getRelationHallticketNo() {
+		return relationHallticketNo;
+	}
+
+	public void setRelationHallticketNo(String relationHallticketNo) {
+		this.relationHallticketNo = relationHallticketNo;
 	}
 
 	public String getTitle() {

@@ -34,6 +34,7 @@ import com.ssmth.dpis.educationjob.dto.SSCStepsDTO;
 import com.ssmth.dpis.educationjob.entity.SSCCertificateEntity;
 import com.ssmth.dpis.educationjob.entity.SSCPhotoEntity;
 import com.ssmth.dpis.educationjob.service.SSCEntryService;
+import com.ssmth.dpis.educationjob.validation.SSCAcademicDetailsValidator;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -46,6 +47,9 @@ public class SSCController {
 
 	@Autowired
 	private SSCEntryService sscEntryService;
+
+	@Autowired
+	private SSCAcademicDetailsValidator academicValidator;
 
 	/* ===== Step definitions ===== */
 	public static final List<SSCStepsDTO> SSC_STEPS = Arrays.asList(
@@ -102,20 +106,27 @@ public class SSCController {
 		model.addAttribute("sscCertificates", sscCertList);
 
 		String userId = getLoggedInUserId(request);
-		List<SSCAcademicDetailsDTO> academicList = sscEntryService.getAcademicDetailsList(userId);
-		model.addAttribute("academicList", academicList);
+		SSCAcademicDetailsDTO academicDetails = sscEntryService.getAcademicDetailsForUser(userId);
+		model.addAttribute("academicDetails", academicDetails != null ? academicDetails : new SSCAcademicDetailsDTO());
 
 		return "education_ssc/sscForm";
 	}
 
-	/** Save (Add / Update) Academic Details */
+	/** Save (Add / Update) Academic Details – single record per user */
 	@PostMapping("/saveAcademic")
 	public String saveAcademic(@ModelAttribute SSCAcademicDetailsDTO academicDTO, HttpServletRequest request,
 			RedirectAttributes redirectAttributes) {
 		logger.info("saveAcademic called with: {}", academicDTO);
 		try {
-			boolean isUpdate = (academicDTO.getId() != null);
+			List<String> validationErrors = academicValidator.validate(academicDTO);
+			if (!validationErrors.isEmpty()) {
+				redirectAttributes.addFlashAttribute("errorMessage", String.join(" ", validationErrors));
+				return "redirect:/ssc/academicDetails";
+			}
+
 			String userId = getLoggedInUserId(request);
+			boolean isUpdate = (academicDTO.getId() != null)
+					|| (sscEntryService.getAcademicDetailsForUser(userId) != null);
 			sscEntryService.saveAcademicDetails(academicDTO, userId);
 			redirectAttributes.addFlashAttribute("successMessage",
 					isUpdate ? "Academic details updated successfully." : "Academic details saved successfully.");
@@ -127,7 +138,7 @@ public class SSCController {
 		return "redirect:/ssc/academicDetails";
 	}
 
-	/** Get single Academic record as JSON (for edit form population) */
+	/** Get single Academic record as JSON */
 	@GetMapping("/academicDetails/get/{id}")
 	@ResponseBody
 	public ResponseEntity<?> getAcademic(@PathVariable Long id) {
@@ -136,20 +147,6 @@ public class SSCController {
 			return ResponseEntity.ok(dto);
 		}
 		return ResponseEntity.ok(Collections.emptyMap());
-	}
-
-	/** Delete Academic record */
-	@GetMapping("/academicDetails/delete/{id}")
-	public String deleteAcademic(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-		try {
-			sscEntryService.deleteAcademicDetails(id);
-			redirectAttributes.addFlashAttribute("successMessage", "Academic details deleted successfully.");
-		} catch (Exception e) {
-			logger.error("Error deleting academic details id {}: {}", id, e.getMessage(), e);
-			redirectAttributes.addFlashAttribute("errorMessage",
-					"Unable to delete academic details. Please try again.");
-		}
-		return "redirect:/ssc/academicDetails";
 	}
 
 	/*
@@ -206,11 +203,13 @@ public class SSCController {
 		return ResponseEntity.ok(Collections.emptyMap());
 	}
 
-	/** Delete Certificate record */
+	/** Delete Certificate record (soft delete + audit log) */
 	@GetMapping("/certificate/delete/{id}")
-	public String deleteCertificate(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+	public String deleteCertificate(@PathVariable Long id, HttpServletRequest request,
+			RedirectAttributes redirectAttributes) {
 		try {
-			sscEntryService.deleteCertificate(id);
+			String userId = getLoggedInUserId(request);
+			sscEntryService.deleteCertificate(id, userId);
 			redirectAttributes.addFlashAttribute("successMessage", "Certificate deleted successfully.");
 		} catch (Exception e) {
 			logger.error("Error deleting certificate id {}: {}", id, e.getMessage(), e);
@@ -289,11 +288,13 @@ public class SSCController {
 		return ResponseEntity.ok(Collections.emptyMap());
 	}
 
-	/** Delete Classmate record */
+	/** Delete Classmate record (soft delete + audit log) */
 	@GetMapping("/classmate/delete/{id}")
-	public String deleteClassmate(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+	public String deleteClassmate(@PathVariable Long id, HttpServletRequest request,
+			RedirectAttributes redirectAttributes) {
 		try {
-			sscEntryService.deleteClassmate(id);
+			String userId = getLoggedInUserId(request);
+			sscEntryService.deleteClassmate(id, userId);
 			redirectAttributes.addFlashAttribute("successMessage", "Classmate details deleted successfully.");
 		} catch (Exception e) {
 			logger.error("Error deleting classmate id {}: {}", id, e.getMessage(), e);
@@ -354,11 +355,13 @@ public class SSCController {
 		return ResponseEntity.ok(Collections.emptyMap());
 	}
 
-	/** Delete Photo record */
+	/** Delete Photo record (soft delete + audit log) */
 	@GetMapping("/photo/delete/{id}")
-	public String deletePhoto(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+	public String deletePhoto(@PathVariable Long id, HttpServletRequest request,
+			RedirectAttributes redirectAttributes) {
 		try {
-			sscEntryService.deletePhoto(id);
+			String userId = getLoggedInUserId(request);
+			sscEntryService.deletePhoto(id, userId);
 			redirectAttributes.addFlashAttribute("successMessage", "Photo deleted successfully.");
 		} catch (Exception e) {
 			logger.error("Error deleting photo id {}: {}", id, e.getMessage(), e);
@@ -373,7 +376,8 @@ public class SSCController {
 	@ResponseBody
 	public ResponseEntity<byte[]> viewPhoto(@PathVariable Long id) {
 		SSCPhotoEntity photo = sscEntryService.getPhotoEntity(id);
-		if (photo != null && photo.getFileData() != null) {
+		byte[] fileData = sscEntryService.getPhotoFileBytes(photo);
+		if (photo != null && fileData != null) {
 			MediaType mediaType = MediaType.IMAGE_JPEG;
 			if (photo.getFileType() != null) {
 				try {
@@ -381,9 +385,11 @@ public class SSCController {
 				} catch (Exception ignored) {
 				}
 			}
+			String fileName = sscEntryService.extractFileName(photo.getFilePath());
 			return ResponseEntity.ok().contentType(mediaType)
-					.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + photo.getFileName() + "\"")
-					.body(photo.getFileData());
+					.header(HttpHeaders.CONTENT_DISPOSITION,
+							"inline; filename=\"" + (fileName != null ? fileName : "photo") + "\"")
+					.body(fileData);
 		}
 		return ResponseEntity.notFound().build();
 	}
