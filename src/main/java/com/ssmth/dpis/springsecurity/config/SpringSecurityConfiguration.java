@@ -1,5 +1,10 @@
 package com.ssmth.dpis.springsecurity.config;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -10,11 +15,11 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.MessageDigestPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.firewall.DefaultHttpFirewall;
 import org.springframework.security.web.firewall.HttpFirewall;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import com.ssmth.dpis.springsecurity.handler.CustomAuthenticationFailureHandler;
 
@@ -28,12 +33,42 @@ public class SpringSecurityConfiguration {
     @Autowired
     private CustomAuthenticationFailureHandler customAuthenticationFailureHandler;
 
-    // Legacy password encoding (MD5)
+    // Legacy password encoding (MD5) to match existing stored hashes
     @Bean
-    public AuthenticationProvider authProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(userDetailsService);
-        provider.setPasswordEncoder(new MessageDigestPasswordEncoder("MD5"));
+    public PasswordEncoder passwordEncoder() {
+        return new PasswordEncoder() {
+            @Override
+            public String encode(CharSequence rawPassword) {
+                if (rawPassword == null) {
+                    return null;
+                }
+                try {
+                    MessageDigest md = MessageDigest.getInstance("MD5");
+                    byte[] digest = md.digest(rawPassword.toString().getBytes(StandardCharsets.UTF_8));
+                    return HexFormat.of().formatHex(digest);
+                } catch (NoSuchAlgorithmException e) {
+                    throw new IllegalStateException("MD5 algorithm not available", e);
+                }
+            }
+
+            @Override
+            public boolean matches(CharSequence rawPassword, String encodedPassword) {
+                if (rawPassword == null || encodedPassword == null) {
+                    return false;
+                }
+                String rawHash = encode(rawPassword);
+                return MessageDigest.isEqual(
+                        rawHash.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8),
+                        encodedPassword.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8)
+                );
+            }
+        };
+    }
+
+    @Bean
+    public AuthenticationProvider authProvider(PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
         return provider;
     }
 
@@ -87,7 +122,7 @@ public class SpringSecurityConfiguration {
 
         // Logout
         http.logout(logout -> logout
-                .logoutRequestMatcher(new AntPathRequestMatcher("/logout", "GET"))
+                .logoutRequestMatcher(PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/logout"))
                 .clearAuthentication(true)
                 .invalidateHttpSession(true)
                 .logoutSuccessUrl("/")
