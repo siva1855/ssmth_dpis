@@ -2,9 +2,6 @@ package com.ssmth.dpis.springsecurity.config;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +18,7 @@ import org.springframework.security.web.firewall.DefaultHttpFirewall;
 import org.springframework.security.web.firewall.HttpFirewall;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
+import com.ssmth.dpis.common.util.EncryptAndDecryptUtils;
 import com.ssmth.dpis.springsecurity.handler.CustomAuthenticationFailureHandler;
 
 @Configuration
@@ -33,7 +31,6 @@ public class SpringSecurityConfiguration {
     @Autowired
     private CustomAuthenticationFailureHandler customAuthenticationFailureHandler;
 
-    // Legacy password encoding (MD5) to match existing stored hashes
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new PasswordEncoder() {
@@ -43,11 +40,9 @@ public class SpringSecurityConfiguration {
                     return null;
                 }
                 try {
-                    MessageDigest md = MessageDigest.getInstance("MD5");
-                    byte[] digest = md.digest(rawPassword.toString().getBytes(StandardCharsets.UTF_8));
-                    return HexFormat.of().formatHex(digest);
-                } catch (NoSuchAlgorithmException e) {
-                    throw new IllegalStateException("MD5 algorithm not available", e);
+                    return EncryptAndDecryptUtils.encrypt(rawPassword.toString());
+                } catch (Exception e) {
+                    throw new IllegalStateException("Failed to encrypt password", e);
                 }
             }
 
@@ -56,11 +51,15 @@ public class SpringSecurityConfiguration {
                 if (rawPassword == null || encodedPassword == null) {
                     return false;
                 }
-                String rawHash = encode(rawPassword);
-                return MessageDigest.isEqual(
-                        rawHash.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8),
-                        encodedPassword.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8)
-                );
+                try {
+                    String decryptedPassword = EncryptAndDecryptUtils.decrypt(encodedPassword);
+                    return MessageDigest.isEqual(
+                            rawPassword.toString().getBytes(StandardCharsets.UTF_8),
+                            decryptedPassword.getBytes(StandardCharsets.UTF_8)
+                    );
+                } catch (Exception e) {
+                    return false;
+                }
             }
         };
     }

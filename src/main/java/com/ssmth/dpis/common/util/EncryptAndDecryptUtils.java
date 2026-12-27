@@ -6,10 +6,21 @@ import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.ssmth.dpis.common.exception.DecryptException;
 import com.ssmth.dpis.common.exception.EncryptException;
 
 public class EncryptAndDecryptUtils {
+	
+	private static final Logger logger = LoggerFactory.getLogger(EncryptAndDecryptUtils.class);
+	
+    /*public static void main(String[] args) throws Exception {
+	    String res = encrypt("Welcome@27");
+	    logger.info("Encrypted Password :: {}", res);
+	    logger.info("Decrypted Password :: {}", decrypt(res));
+	}*/
 
 	private static final String SECRET_KEY = "ssmthdpis1552022";
 	private static final String INIT_VECTOR = "ssmthdpis1552022";

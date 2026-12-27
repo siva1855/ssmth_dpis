@@ -1,5 +1,6 @@
 package com.ssmth.dpis.user.service;
 
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.ssmth.dpis.common.entity.UsersMstEntity;
 import com.ssmth.dpis.common.repository.UsersMstRepository;
+import com.ssmth.dpis.common.util.EncryptAndDecryptUtils;
 
 @Service
 public class ChangePwdService {
@@ -17,7 +19,7 @@ public class ChangePwdService {
 
 	public boolean checkCurrentPassword(String userId, String currentPwd) {
 		UsersMstEntity user = userRepo.findByUserNameAndIsActive(userId, true);
-		return user != null && md5(currentPwd).equals(user.getEncryptPwd());
+		return user != null && matchesPassword(currentPwd, user.getEncryptPwd());
 	}
 
 	public void updatePassword(String userId, String newPwd, String confirmPwd) {
@@ -35,11 +37,11 @@ public class ChangePwdService {
 			throw new RuntimeException("User not found");
 		}
 
-		if (md5(newPwd).equals(user.getEncryptPwd())) {
+		if (matchesPassword(newPwd, user.getEncryptPwd())) {
 			throw new RuntimeException("New password cannot be same as old");
 		}
 
-		user.setEncryptPwd(md5(newPwd));
+		user.setEncryptPwd(encryptPassword(newPwd));
 		user.setLastPwdModifyDate(LocalDateTime.now());
 		user.setRawPwd(newPwd);
 		userRepo.save(user);
@@ -49,17 +51,26 @@ public class ChangePwdService {
 		return pwd.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@!#$%^&*_-]).{4,10}$");
 	}
 
-	private String md5(String input) {
+	private String encryptPassword(String input) {
 		try {
-			MessageDigest md = MessageDigest.getInstance("MD5");
-			byte[] digest = md.digest(input.getBytes());
-			StringBuilder sb = new StringBuilder();
-			for (byte b : digest) {
-				sb.append(String.format("%02x", b));
-			}
-			return sb.toString();
+			return EncryptAndDecryptUtils.encrypt(input);
 		} catch (Exception e) {
-			throw new RuntimeException(e);
+			throw new IllegalStateException("Failed to encrypt password", e);
+		}
+	}
+
+	private boolean matchesPassword(String rawPassword, String encryptedPassword) {
+		if (rawPassword == null || encryptedPassword == null) {
+			return false;
+		}
+		try {
+			String decryptedPassword = EncryptAndDecryptUtils.decrypt(encryptedPassword);
+			return MessageDigest.isEqual(
+					rawPassword.getBytes(StandardCharsets.UTF_8),
+					decryptedPassword.getBytes(StandardCharsets.UTF_8)
+			);
+		} catch (Exception e) {
+			return false;
 		}
 	}
 }
