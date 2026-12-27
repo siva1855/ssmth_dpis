@@ -21,8 +21,11 @@
 	
 
     <style>
-      body {
-          background-image: url([[@{/images/common/homepage_bg.jpg}]]);
+      .dpis-hero-card {
+          background-image: linear-gradient(145deg, rgba(255, 253, 248, 0.88) 0%, rgba(241, 245, 252, 0.82) 100%), url([[@{/images/common/homepage_bg.jpg}]]);
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
       }
     </style>
 	
@@ -34,112 +37,136 @@
    <span>Digital Personal Info System</span>
 </header>
 
-<div class="content">
-    <h2>About Digital Personal Info System</h2>
-    <p>
-        The <strong>Digital Personal Info System (DPIS)</strong> is an advanced platform designed to securely store,
-        manage, and access personal information.
-    </p>
-    <p>
-        It ensures privacy through encrypted storage and provides a friendly interface to maintain personal records.
-    </p>
-</div>
+<main class="dpis-main">
+    <div class="dpis-split-container">
 
-<!-- Buttons -->
-<div class="official-login-btn-box">
-    <button class="btn-official-login" onclick="openModal('loginModal')">Official Login</button>
-</div>
+        <!-- Left Section (65%) -->
+        <section class="dpis-left-panel">
+            <div class="dpis-hero-card">
+                <div class="dpis-eyebrow">
+                    <i class="fa-solid fa-shield-halved me-2"></i>Secure Records Platform
+                </div>
 
-<!-- Login Modal -->
-<div class="modal fade" id="loginModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content p-4">
+                <h1 class="dpis-title">About Digital Personal Info System</h1>
+                <div class="dpis-accent-line"></div>
 
-            <div class="d-flex justify-content-end">
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <p class="dpis-lead">
+                    The <strong>Digital Personal Info System (DPIS)</strong> is an advanced platform designed to
+                    <strong>securely store, manage, and access</strong> personal information.
+                </p>
+                <p class="dpis-subtext">
+                    It ensures <strong>privacy through encrypted storage</strong> and provides a
+                    <strong>user-friendly interface</strong> to maintain personal records effortlessly.
+                </p>
+
+                <div class="dpis-features">
+                    <div class="dpis-feature-item">
+                        <div class="dpis-feature-icon">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <div>
+                            <div class="dpis-feature-title">Encrypted Storage</div>
+                            <div class="dpis-feature-desc">Protected digital records</div>
+                        </div>
+                    </div>
+                    <div class="dpis-feature-item">
+                        <div class="dpis-feature-icon">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <div class="dpis-feature-title">Authorized Access</div>
+                            <div class="dpis-feature-desc">Verified official login</div>
+                        </div>
+                    </div>
+                    <div class="dpis-feature-item">
+                        <div class="dpis-feature-icon">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <div>
+                            <div class="dpis-feature-title">Easy Management</div>
+                            <div class="dpis-feature-desc">Organized personal files</div>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </section>
 
-            <h2 class="text-center">Official Login</h2>
-
-			<form th:action="@{/login}" id="loginFormModel" method="post" th:object="${loginFormModel}" onsubmit="return validateLoginForm();">
-                <div class="mb-3">
-                    <label>User Name</label>
-					<div class="input-group">
-						<span class="input-group-text"><i class="fa-solid fa-user"></i> </span>
-                    <input type="text" id="usernameField" class="form-control" name="userName" placeholder="Enter User Name"
-					maxlength="15" autocomplete="off"
-					       oncopy="return false" onpaste="return false"
-					       oncut="return false" onkeypress="return allowUsernameChars(event)"
-					       oninput="sanitizeUsername(this)"
-					       >
-					</div>
-					<!--<small class="text-muted d-block mt-1">
-					    Username: lowercase letters, numbers, underscore (_). Must start with a letter. Max 15 characters.
-					</small>-->
-
+        <!-- Right Section (35%) - Official Login -->
+        <section class="dpis-right-panel">
+            <div class="dpis-login-card">
+                <div class="dpis-login-header">
+                    <div class="dpis-login-emblem">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <h2 class="dpis-login-title">Official Login</h2>
+                    <p class="dpis-login-subtitle">Sign in with your authorized credentials</p>
                 </div>
 
-                <div class="mb-3">
-                    <label>Password</label>
-					<div class="input-group">
-						<span class="input-group-text">
-						           <i class="fa-solid fa-lock"></i>
-						       </span>
-                    <input type="password" id="passwordField" class="form-control" name="encryptPwd" 
-					 placeholder="Enter Password" 					minlength="4"
-					      maxlength="10"
-					      autocomplete="off"
-					      oncopy="return false"
-					      onpaste="return false"
-					      oncut="return false"
-					      onkeypress="return allowPasswordChars(event)"
-					      oninput="sanitizePassword(this)"
-					      >
-					<span class="input-group-text" style="cursor: pointer;" onclick="togglePassword()">
-					            <i id="passwordToggleIcon" class="fa-solid fa-eye-slash"></i>
-					        </span>
-					</div>
-					<!--<small class="text-muted d-block mt-1">
-					        Password: 4–10 characters. Allowed: A–Z, a–z, 0–9, _ - @ # $ !
-					    </small>-->
+                <form th:action="@{/login}" id="loginFormModel" method="post" th:object="${loginFormModel}" onsubmit="return validateLoginForm();">
+                    <div class="mb-3">
+                        <label for="usernameField" class="dpis-label">User Name</label>
+                        <div class="input-group dpis-input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" id="usernameField" class="form-control" name="userName" placeholder="Enter User Name"
+                                   maxlength="15" autocomplete="off"
+                                   oncopy="return false" onpaste="return false"
+                                   oncut="return false" onkeypress="return allowUsernameChars(event)"
+                                   oninput="sanitizeUsername(this)">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="passwordField" class="dpis-label">Password</label>
+                        <div class="input-group dpis-input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" id="passwordField" class="form-control" name="encryptPwd"
+                                   placeholder="Enter Password" minlength="4"
+                                   maxlength="10"
+                                   autocomplete="off"
+                                   oncopy="return false"
+                                   onpaste="return false"
+                                   oncut="return false"
+                                   onkeypress="return allowPasswordChars(event)"
+                                   oninput="sanitizePassword(this)">
+                            <span class="input-group-text dpis-toggle-pwd" onclick="togglePassword()" title="Show / Hide Password">
+                                <i id="passwordToggleIcon" class="fa-solid fa-eye-slash"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="cpatchaTextBox" class="dpis-label">Security Captcha</label>
+                        <div class="dpis-captcha-row">
+                            <div class="dpis-captcha-input-wrap">
+                                <input type="text" maxlength="6" class="form-control dpis-captcha-input"
+                                       placeholder="ENTER CAPTCHA" id="cpatchaTextBox"
+                                       autocomplete="off" onkeyup="onkeyupFieldNumericOnly(this)" onchange="return validateCaptcha()"/>
+                            </div>
+                            <div class="dpis-captcha-box">
+                                <div class="captchaText text-center flex-grow-1" id="captcha"></div>
+                                <img th:src="@{/images/common/refresh_icon.png}"
+                                     onclick="generateCaptcha()"
+                                     class="dpis-captcha-refresh"
+                                     alt="Refresh Captcha"
+                                     title="Refresh Captcha" />
+                            </div>
+                        </div>
+                        <p id="invalidCaptcha" class="dpis-captcha-error"></p>
+                    </div>
+
+                    <button type="submit" class="btn dpis-login-submit w-100">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Login
+                    </button>
+                </form>
+
+                <div class="dpis-login-footer-note">
+                    <i class="fa-solid fa-circle-info me-1"></i>Authorized Personnel Only
                 </div>
-				
-				<div class="row mb-3 align-items-center">
+            </div>
+        </section>
 
-				    <!-- Captcha Input -->
-				    <div class="col-md-6">
-				        <input type="text" maxlength="6" class="form-control"
-				               placeholder="ENTER CAPTCHA" id="cpatchaTextBox"
-				               autocomplete="off" onkeyup="onkeyupFieldNumericOnly(this)" onchange="return validateCaptcha()"/>
-				        <p id="invalidCaptcha" class="text-danger h5"></p>
-				    </div>
-
-				    <!-- Captcha Display + Refresh -->
-					<div class="col-md-6 d-flex align-items-center" 
-					     style="padding: 5px; border: 1px solid #c7bebe; height: 45px; background-color: #b0b0b0;">
-
-					    <div class="captchaText text-center flex-grow-1" id="captcha"
-					         style="color: black; font-weight: bold; font-size: 22px;"></div>
-
-					    <img th:src="@{/images/common/refresh_icon.png}" 
-					         onclick="generateCaptcha()"
-					         style="width: 28px; height: 28px; margin-left: 10px; cursor: pointer;"
-					         alt="Refresh Captcha" />
-					</div>
-
-
-
-				</div>
-
-				<button type="submit" class="btn btn-success w-100 mt-2" >Login</button>
-
-
-                <!--<button type="submit" class="btn btn-success w-100 mt-2">Login</button>-->
-            </form>
-
-        </div>
     </div>
-</div>
+</main>
 
 <footer>
    <div class="footer-left">
@@ -154,10 +181,6 @@
 
 <script>
     document.getElementById("currentYear").textContent = new Date().getFullYear();
-
-    function openModal(id) {
-        $('#' + id).modal('show');
-    }
 </script>
 
 <script th:inline="javascript">
@@ -169,18 +192,17 @@
 
         document.addEventListener("DOMContentLoaded", function () {
 
-            // Open login modal automatically
-            const loginModal = new bootstrap.Modal(
-                document.getElementById('loginModal')
-            );
-            loginModal.show();
-
-            // Show SweetAlert
+            // Show SweetAlert and focus username field on the inline login panel
             Swal.fire({
                 icon: 'error',
                 title: 'Login Failed',
                 text: errorMessage,
                 confirmButtonText: 'OK'
+            }).then(() => {
+                const usernameField = document.getElementById('usernameField');
+                if (usernameField) {
+                    usernameField.focus();
+                }
             });
         });
     }
