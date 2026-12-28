@@ -1,6 +1,6 @@
 /**
  * SSC Upload Photos Form – Field Input Restrictions & Validations
- * Location: /static/js/education_ssc/sscPhotoValidationJs.js
+ * Location: /static/js/education_ssc_js/sscPhotoValidationJs.js
  */
 (function () {
 	'use strict';

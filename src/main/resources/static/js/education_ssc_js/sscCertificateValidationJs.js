@@ -1,6 +1,6 @@
 /**
  * SSC Certificates Upload Form – Field Validations
- * Location: /static/js/education_ssc/sscCertificateValidationJs.js
+ * Location: /static/js/education_ssc_js/sscCertificateValidationJs.js
  */
 (function () {
 	'use strict';

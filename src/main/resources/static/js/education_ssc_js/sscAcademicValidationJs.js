@@ -1,6 +1,6 @@
 /**
  * SSC Academic Details Form – Field Input Restrictions & Validations
- * Location: /static/js/education_ssc/sscAcademicValidation.js
+ * Location: /static/js/education_ssc_js/sscAcademicValidation.js
  */
 (function () {
 	'use strict';

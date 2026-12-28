@@ -1,6 +1,6 @@
 /**
  * SSC Classmates Form – Field Input Restrictions & Validations
- * Location: /static/js/education_ssc/sscClassmateValidationJs.js
+ * Location: /static/js/education_ssc_js/sscClassmateValidationJs.js
  */
 (function () {
 	'use strict';

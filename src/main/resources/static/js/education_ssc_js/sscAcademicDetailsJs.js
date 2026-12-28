@@ -1,6 +1,6 @@
 /**
  * SSC Academic Details Form – Calendar, Dynamic Dropdowns & Validations
- * Location: /static/js/education_ssc/sscAcademicDetails.js
+ * Location: /static/js/education_ssc_js/sscAcademicDetails.js
  */
 (function () {
 	'use strict';
