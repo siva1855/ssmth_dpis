@@ -16,7 +16,7 @@ header {
 	background-color: #0b4fa3;
     text-align: center;
     padding: 15px 30px;
-    font-size: 30px;
+    font-size: 36px;
     font-weight: bold;
     color: white;
 }
@@ -77,8 +77,10 @@ footer {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    border: 1px solid rgba(184, 134, 11, 0.28);
-    border-left: 5px solid #b8860b;
+    border-top: 5px solid #0b4fa3;
+    border-right: 1px solid rgba(11, 79, 163, 0.16);
+    border-bottom: 4px solid #b8860b;
+    border-left: 1px solid rgba(11, 79, 163, 0.16);
     box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
     color: #1e293b;
     overflow: hidden;
