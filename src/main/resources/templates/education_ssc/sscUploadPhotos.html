@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/OfficialLayout}">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SSC Upload Photos - DPIS</title>
+
+	<link rel="stylesheet" th:href="@{/css/education_css_ssc/sscFormCss.css}">
+</head>
+
+<body>
+<section layout:fragment="content">
+
+<div class="container-fluid card" style="width:88%;">
+
+	<!-- ===== HEADER & STEP NAVIGATOR ===== -->
+	<div th:replace="~{education_ssc/sscApplicationNav :: sscApplicationNav}"></div>
+
+	<!-- ===== UPLOAD PHOTOS ===== -->
+	<div class="tab-content-panel active px-2 pb-4">
+
+		<div class="section-title mt-3">UPLOAD PHOTOS LIST</div>
+
+		<div class="add-btn-row mt-2">
+			<button class="btn btn-primary" type="button" onclick="togglePhotoForm('add')">
+				+ Add
+			</button>
+		</div>
+
+		<!-- List table -->
+		<div class="table-wrapper">
+			<table class="table table-bordered table-striped mb-0">
+				<thead>
+					<tr>
+						<th>S.No</th>
+						<th>Photo Title</th>
+						<th>File Name</th>
+						<th>Upload Date</th>
+						<th>Preview</th>
+						<th>Edit</th>
+						<th>Delete</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="photo, i : ${photoList}">
+						<td th:text="${i.count}"></td>
+						<td th:text="${photo.title}"></td>
+						<td th:text="${photo.fileName}"></td>
+						<td th:text="${photo.uploadDate}"></td>
+						<td class="text-center">
+							<a th:href="@{${photo.filePath}}" target="_blank"
+							   class="icon-btn" style="background:#198754;color:#fff;"
+							   title="View Photo">
+								<i class="fa-solid fa-eye"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-edit"
+							   th:onclick="'editPhoto(' + ${photo.id} + ')'">
+								<i class="fa-solid fa-pen"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-delete"
+							   th:onclick="'deletePhoto(' + ${photo.id} + ')'">
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						</td>
+					</tr>
+					<tr th:if="${photoList == null or #lists.isEmpty(photoList)}">
+						<td colspan="7" class="text-center text-muted py-3">
+							No photos uploaded yet. Click <strong>+ Add</strong> to upload.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Inline Add/Edit form -->
+		<div class="form-panel" id="photoFormPanel">
+			<div class="section-title mt-0" id="photoFormTitle">Upload Photo</div>
+
+			<form th:action="@{/ssc/savePhoto}" method="post"
+			      enctype="multipart/form-data" id="photoForm">
+				<input type="hidden" name="photoId" id="photoId">
+
+				<div class="row g-3">
+					<div class="col-md-6">
+						<label class="form-label">Photo Title <span class="mandatory">*</span></label>
+						<input type="text" name="title" id="photoTitle"
+						       class="form-control" placeholder="e.g. Group Photo, School Building"
+						       maxlength="100" required>
+					</div>
+					<div class="col-md-6">
+						<label class="form-label">Upload Photo <span class="mandatory">*</span></label>
+						<input type="file" name="photoFile" id="photoFile"
+						       class="form-control" accept="image/*" required>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2 mt-3">
+					<button type="submit" class="btn btn-primary">
+						<i class="fa-solid fa-floppy-disk"></i> Save
+					</button>
+					<button type="button" class="btn btn-secondary"
+					        onclick="closePhotoForm()">
+						<i class="fa-solid fa-xmark"></i> Cancel
+					</button>
+				</div>
+			</form>
+		</div>
+	</div><!-- /uploadPhotos -->
+
+</div><!-- /card -->
+
+<!-- ===== GLOBAL BASE PATH ===== -->
+<script th:inline="javascript">
+/*<![CDATA[*/
+	var contextPath = /*[[@{/}]]*/ '/';
+	var sscBasePath = (/*[[@{/ssc}]]*/ '/ssc').replace(/\/+$/, '');
+/*]]>*/
+</script>
+
+<!-- ===== Upload Photos ===== -->
+<script>
+	function togglePhotoForm(mode, data) {
+		const panel = document.getElementById('photoFormPanel');
+		if (!panel) return;
+		const title = document.getElementById('photoFormTitle');
+		const form  = document.getElementById('photoForm');
+
+		if (mode === 'add') {
+			title.textContent = 'Upload Photo';
+			form.reset();
+			document.getElementById('photoId').value = '';
+			document.getElementById('photoFile').required = true;
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		} else if (mode === 'edit' && data) {
+			title.textContent = 'Edit Photo';
+			document.getElementById('photoId').value    = (data.id !== undefined && data.id !== null) ? data.id : (data.photoId || '');
+			document.getElementById('photoTitle').value = data.title || '';
+			document.getElementById('photoFile').required = false;
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	function closePhotoForm() {
+		const panel = document.getElementById('photoFormPanel');
+		if (panel) { panel.classList.remove('show'); document.getElementById('photoForm').reset(); }
+	}
+
+	function editPhoto(id) {
+		fetch(sscBasePath + '/photo/get/' + id)
+			.then(r => {
+				if (!r.ok) {
+					throw new Error('HTTP error ' + r.status);
+				}
+				return r.json();
+			})
+			.then(data => togglePhotoForm('edit', data))
+			.catch(err => {
+				console.error('Error loading photo:', err);
+				alert('Unable to load record. Please try again.');
+			});
+	}
+
+	function deletePhoto(id) {
+		if (confirm('Are you sure you want to delete this photo?')) {
+			window.location.href = sscBasePath + '/photo/delete/' + id;
+		}
+	}
+</script>
+
+<!-- ===== SweetAlert Flash Messages ===== -->
+<script th:inline="javascript">
+	document.addEventListener('DOMContentLoaded', function () {
+		const successMessage = /*[[${successMessage}]]*/ null;
+		const errorMessage = /*[[${errorMessage}]]*/ null;
+
+		if (successMessage) {
+			Swal.fire({
+				icon: 'success',
+				title: 'Success',
+				text: successMessage,
+				confirmButtonColor: '#1a4d8f'
+			});
+		} else if (errorMessage) {
+			Swal.fire({
+				icon: 'error',
+				title: 'Error',
+				text: errorMessage,
+				confirmButtonColor: '#1a4d8f'
+			});
+		}
+	});
+</script>
+
+<br/><br/>
+</section>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/OfficialLayout}">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SSC Academic Details - DPIS</title>
+
+	<link rel="stylesheet" th:href="@{/css/education_css_ssc/sscFormCss.css}">
+
+	<style>
+		/* ===== PERCENT FIELD ===== */
+		#percentage {
+			background: #e9f0fa;
+		}
+
+		/* ===== MODERN DOB CALENDAR PICKER ===== */
+		.dob-input-wrapper {
+			position: relative;
+		}
+		.modern-cal-popup {
+			position: absolute;
+			top: calc(100% + 6px);
+			left: 0;
+			z-index: 1055;
+			width: 300px;
+			background: #ffffff;
+			border: 1px solid #d0dce8;
+			border-radius: 12px;
+			box-shadow: 0 12px 32px rgba(11, 60, 109, 0.18);
+			padding: 14px;
+			user-select: none;
+		}
+		.modern-cal-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 6px;
+			margin-bottom: 10px;
+		}
+		.modern-cal-nav {
+			width: 30px;
+			height: 30px;
+			border: none;
+			border-radius: 8px;
+			background: #eef3fa;
+			color: #0b3c6d;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			transition: background 0.15s;
+		}
+		.modern-cal-nav:hover {
+			background: #d7e4f5;
+		}
+		.modern-cal-select {
+			flex: 1;
+			padding: 4px 6px;
+			border: 1px solid #cfdbe9;
+			border-radius: 7px;
+			font-size: 13px;
+			font-weight: 600;
+			color: #0b3c6d;
+			background: #f8fafd;
+			cursor: pointer;
+			outline: none;
+		}
+		.modern-cal-select:focus {
+			border-color: #0b3c6d;
+		}
+		.modern-cal-weekdays {
+			display: grid;
+			grid-template-columns: repeat(7, 1fr);
+			text-align: center;
+			font-size: 11px;
+			font-weight: 700;
+			color: #6c7a8d;
+			margin-bottom: 6px;
+		}
+		.modern-cal-grid {
+			display: grid;
+			grid-template-columns: repeat(7, 1fr);
+			gap: 3px;
+		}
+		.modern-cal-empty {
+			height: 32px;
+		}
+		.modern-cal-day {
+			height: 32px;
+			border: none;
+			border-radius: 8px;
+			background: transparent;
+			font-size: 13px;
+			font-weight: 500;
+			color: #213044;
+			cursor: pointer;
+			transition: background 0.15s, color 0.15s;
+		}
+		.modern-cal-day:hover:not(:disabled) {
+			background: #e3ecf8;
+			color: #0b3c6d;
+		}
+		.modern-cal-day.today {
+			border: 1.5px solid #0b3c6d;
+			font-weight: 700;
+			color: #0b3c6d;
+		}
+		.modern-cal-day.selected {
+			background: #0b3c6d !important;
+			color: #ffffff !important;
+			font-weight: 700;
+		}
+		.modern-cal-day.disabled,
+		.modern-cal-day:disabled {
+			color: #c2cbd6;
+			cursor: not-allowed;
+			text-decoration: line-through;
+		}
+		.modern-cal-footer {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 10px;
+			padding-top: 8px;
+			border-top: 1px solid #e9eef5;
+		}
+		.modern-cal-foot-btn {
+			border: none;
+			border-radius: 6px;
+			padding: 4px 12px;
+			font-size: 12px;
+			font-weight: 600;
+			background: #f1f4f9;
+			color: #495668;
+			cursor: pointer;
+		}
+		.modern-cal-foot-btn:hover {
+			background: #e2e8f0;
+		}
+		.modern-cal-foot-today {
+			background: #0b3c6d;
+			color: #fff;
+		}
+		.modern-cal-foot-today:hover {
+			background: #082d52;
+		}
+	</style>
+</head>
+
+<body>
+<section layout:fragment="content">
+
+<div class="container-fluid card" style="width:88%;">
+
+	<!-- ===== HEADER & STEP NAVIGATOR ===== -->
+	<div th:replace="~{education_ssc/sscApplicationNav :: sscApplicationNav}"></div>
+
+	<!-- ===== ACADEMIC DETAILS ===== -->
+	<div class="tab-content-panel active px-2 pb-4">
+
+		<!-- Direct Add / Edit form (one record per user) -->
+		<div class="form-panel show mt-3" id="academicFormPanel">
+			<div class="section-title mt-0" id="academicFormTitle"
+			     th:text="${academicDetails != null and academicDetails.id != null} ? 'Update Academic Details' : 'Add Academic Details'">
+				Academic Details
+			</div>
+
+			<form th:action="@{/ssc/saveAcademic}" method="post" id="academicForm">
+				<input type="hidden" name="id" id="academicId" th:value="${academicDetails?.id}">
+
+				<div class="row g-3">
+
+					<!-- Candidate Name -->
+					<div class="col-md-6">
+						<label class="form-label">Candidate Name (as per SSC certificate) <span class="mandatory">*</span></label>
+						<input type="text" name="candidateName" id="candidateName"
+						       class="form-control text-uppercase" placeholder="ENTER CANDIDATE FULL NAME"
+						       th:value="${academicDetails?.candidateName}"
+						       minlength="5" maxlength="100" required>
+					</div>
+
+					<!-- Father Name -->
+					<div class="col-md-6">
+						<label class="form-label">Father's Name <span class="mandatory">*</span></label>
+						<input type="text" name="candidateFatherName" id="candidateFatherName"
+						       class="form-control text-uppercase" placeholder="ENTER FATHER'S FULL NAME"
+						       th:value="${academicDetails?.candidateFatherName}"
+						       minlength="5" maxlength="100" required>
+					</div>
+
+					<!-- Mother Name -->
+					<div class="col-md-6">
+						<label class="form-label">Mother's Name <span class="mandatory">*</span></label>
+						<input type="text" name="candidateMotherName" id="candidateMotherName"
+						       class="form-control text-uppercase" placeholder="ENTER MOTHER'S FULL NAME"
+						       th:value="${academicDetails?.candidateMotherName}"
+						       minlength="5" maxlength="100" required>
+					</div>
+
+					<!-- Gender -->
+					<div class="col-md-6">
+						<label class="form-label">Gender <span class="mandatory">*</span></label>
+						<select name="gender" id="gender" class="form-select" required>
+							<option value="">SELECT</option>
+							<option value="MALE" th:selected="${academicDetails?.gender != null and #strings.equalsIgnoreCase(academicDetails.gender, 'MALE')}">MALE</option>
+							<option value="FEMALE" th:selected="${academicDetails?.gender != null and #strings.equalsIgnoreCase(academicDetails.gender, 'FEMALE')}">FEMALE</option>
+							<option value="OTHER" th:selected="${academicDetails?.gender != null and #strings.equalsIgnoreCase(academicDetails.gender, 'OTHER')}">OTHER</option>
+						</select>
+					</div>
+
+					<!-- Date of Birth (Modern Calendar: 1947 to Today) -->
+					<div class="col-md-6">
+						<label class="form-label">Date of Birth (as per SSC certificate) <span class="mandatory">*</span></label>
+						<div class="input-group dob-input-wrapper">
+							<input type="text" name="dateOfBirth" id="dateOfBirth"
+							       class="form-control" placeholder="Select Date of Birth (YYYY-MM-DD)"
+							       th:value="${academicDetails?.dateOfBirth}"
+							       autocomplete="off" readonly required>
+							<button class="btn btn-outline-secondary" type="button" id="dobCalendarBtn" title="Open Calendar">
+								<i class="fa-regular fa-calendar-days"></i>
+							</button>
+						</div>
+					</div>
+
+					<!-- SSC Passed Examination (Month & Year dropdown: 1947 to Current Year) -->
+					<div class="col-md-6">
+						<label class="form-label">SSC Examination <span class="mandatory">*</span></label>
+						<input type="hidden" name="sscPassedExamination" id="sscPassedExamination"
+						       th:value="${academicDetails?.sscPassedExamination}">
+						<div class="row g-2">
+							<div class="col-6">
+								<select id="sscExamMonth" class="form-select" required>
+									<option value="">Select Month</option>
+								</select>
+							</div>
+							<div class="col-6">
+								<select id="sscExamYear" class="form-select" required>
+									<option value="">Select Year</option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<!-- Hall Ticket -->
+					<div class="col-md-6">
+						<label class="form-label">Hall Ticket Number <span class="mandatory">*</span></label>
+						<input type="text" name="hallTicketNo" id="hallTicketNo"
+						       class="form-control" placeholder="Enter 6 to 10 digit Hall Ticket Number"
+						       inputmode="numeric" minlength="6" maxlength="10"
+						       th:value="${academicDetails?.hallTicketNo}" required>
+					</div>
+
+					<!-- Batch Year (1947-1948 .. up to current year) -->
+					<div class="col-md-6">
+						<label class="form-label">SSC Batch Year <span class="mandatory">*</span></label>
+						<select name="batchYear" id="batchYear" class="form-select"
+						        th:attr="data-selected=${academicDetails?.batchYear}" required>
+							<option value="">Select Batch Year</option>
+						</select>
+					</div>
+
+					<!-- Pass Type -->
+					<div class="col-md-6">
+						<label class="form-label">Pass Type <span class="mandatory">*</span></label>
+						<select name="passType" id="passType" class="form-select" required>
+							<option value="">SELECT</option>
+							<option value="REGULAR" th:selected="${academicDetails?.passType != null and #strings.equalsIgnoreCase(academicDetails.passType, 'REGULAR')}">REGULAR</option>
+							<option value="SUPPLEMENTARY" th:selected="${academicDetails?.passType != null and #strings.equalsIgnoreCase(academicDetails.passType, 'SUPPLEMENTARY')}">SUPPLEMENTARY</option>
+						</select>
+					</div>
+
+					<!-- Division -->
+					<div class="col-md-6">
+						<label class="form-label">Division <span class="mandatory">*</span></label>
+						<select name="division" id="division" class="form-select" required>
+							<option value="">SELECT</option>
+							<option value="FIRST" th:selected="${academicDetails?.division != null and #strings.equalsIgnoreCase(academicDetails.division, 'FIRST')}">FIRST DIVISION</option>
+							<option value="SECOND" th:selected="${academicDetails?.division != null and #strings.equalsIgnoreCase(academicDetails.division, 'SECOND')}">SECOND DIVISION</option>
+							<option value="THIRD" th:selected="${academicDetails?.division != null and #strings.equalsIgnoreCase(academicDetails.division, 'THIRD')}">THIRD DIVISION</option>
+							<option value="FAIL" th:selected="${academicDetails?.division != null and #strings.equalsIgnoreCase(academicDetails.division, 'FAIL')}">FAIL</option>
+						</select>
+					</div>
+
+					<!-- School Name -->
+					<div class="col-md-6">
+						<label class="form-label">School Name <span class="mandatory">*</span></label>
+						<input type="text" name="schoolName" id="schoolName"
+						       class="form-control text-uppercase" placeholder="E.G. Z.P.HIGH SCHOOL"
+						       minlength="5" maxlength="100"
+						       th:value="${academicDetails?.schoolName}" required>
+					</div>
+
+					<!-- School Address -->
+					<div class="col-md-6">
+						<label class="form-label">School Address <span class="mandatory">*</span></label>
+						<textarea name="schoolAddress" id="schoolAddress" class="form-control text-uppercase"
+						          rows="2" placeholder="ENTER SCHOOL ADDRESS (A-Z, 0-9, SPACE, ., -, ,)"
+						          minlength="5" maxlength="100"
+						          th:text="${academicDetails?.schoolAddress}" required></textarea>
+					</div>
+
+					<!-- Total Marks -->
+					<div class="col-md-4">
+						<label class="form-label">Total Marks <span class="mandatory">*</span></label>
+						<input type="text" name="totalMarks" id="totalMarks"
+						       class="form-control" inputmode="numeric" placeholder="100 - 999"
+						       minlength="3" maxlength="3"
+						       th:value="${academicDetails?.totalMarks}" required>
+					</div>
+
+					<!-- Obtained Marks -->
+					<div class="col-md-4">
+						<label class="form-label">Obtained Marks <span class="mandatory">*</span></label>
+						<input type="text" name="obtainedMarks" id="obtainedMarks"
+						       class="form-control" inputmode="numeric" placeholder="100 - 999"
+						       minlength="3" maxlength="3"
+						       th:value="${academicDetails?.obtainedMarks}" required>
+					</div>
+
+					<!-- Percentage -->
+					<div class="col-md-4">
+						<label class="form-label">Percentage (%)</label>
+						<input type="text" name="percentage" id="percentage"
+						       class="form-control" th:value="${academicDetails?.percentage}" readonly>
+					</div>
+
+				</div><!-- /row -->
+
+				<div class="d-flex gap-2 mt-3">
+					<button type="submit" class="btn btn-primary">
+						<i class="fa-solid fa-floppy-disk me-1"></i>
+						<span th:text="${academicDetails != null and academicDetails.id != null} ? 'Update' : 'Save'">Save</span>
+					</button>
+				</div>
+			</form>
+		</div><!-- /academicFormPanel -->
+	</div><!-- /academicDetails -->
+
+</div><!-- /card -->
+
+<!-- ===== GLOBAL BASE PATH ===== -->
+<script th:inline="javascript">
+/*<![CDATA[*/
+	var contextPath = /*[[@{/}]]*/ '/';
+	var sscBasePath = (/*[[@{/ssc}]]*/ '/ssc').replace(/\/+$/, '');
+/*]]>*/
+</script>
+
+<!-- ===== Academic Details (Calendar, Dropdowns & Validations) ===== -->
+<script th:src="@{/js/education_ssc/sscAcademicDetailsJs.js}"></script>
+<script th:src="@{/js/education_ssc/sscAcademicValidationJs.js}"></script>
+
+<!-- ===== SweetAlert Flash Messages ===== -->
+<script th:inline="javascript">
+	document.addEventListener('DOMContentLoaded', function () {
+		const successMessage = /*[[${successMessage}]]*/ null;
+		const errorMessage = /*[[${errorMessage}]]*/ null;
+
+		if (successMessage) {
+			Swal.fire({
+				icon: 'success',
+				title: 'Success',
+				text: successMessage,
+				confirmButtonColor: '#1a4d8f'
+			});
+		} else if (errorMessage) {
+			Swal.fire({
+				icon: 'error',
+				title: 'Error',
+				text: errorMessage,
+				confirmButtonColor: '#1a4d8f'
+			});
+		}
+	});
+</script>
+
+<br/><br/>
+</section>
+</body>
+</html>

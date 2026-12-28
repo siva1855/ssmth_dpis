@@ -113,7 +113,7 @@ public class SSCController {
 		SSCAcademicDetailsDTO academicDetails = sscEntryService.getAcademicDetailsForUser(userId);
 		model.addAttribute("academicDetails", academicDetails != null ? academicDetails : new SSCAcademicDetailsDTO());
 
-		return "education_ssc/sscForm";
+		return "education_ssc/sscAcademicDetails";
 	}
 
 	/** Save (Add / Update) Academic Details – single record per user */
@@ -170,7 +170,7 @@ public class SSCController {
 		List<SSCCertificateDTO> certificateList = sscEntryService.getCertificateList(userId);
 		model.addAttribute("certificateList", certificateList);
 
-		return "education_ssc/sscForm";
+		return "education_ssc/sscCertificatesUpload";
 	}
 
 	/** Save (Add / Update) Certificate */
@@ -265,7 +265,7 @@ public class SSCController {
 		List<SSCClassmateDTO> classmateList = sscEntryService.getClassmateList(userId);
 		model.addAttribute("classmateList", classmateList);
 
-		return "education_ssc/sscForm";
+		return "education_ssc/sscClassmates";
 	}
 
 	/** Save (Add / Update) Classmate */
@@ -328,7 +328,7 @@ public class SSCController {
 		List<SSCPhotoDTO> photoList = sscEntryService.getPhotoList(userId);
 		model.addAttribute("photoList", photoList);
 
-		return "education_ssc/sscForm";
+		return "education_ssc/sscUploadPhotos";
 	}
 
 	/** Save (Add / Update) Photo */

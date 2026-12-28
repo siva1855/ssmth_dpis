@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/OfficialLayout}">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SSC Certificates Upload - DPIS</title>
+
+	<link rel="stylesheet" th:href="@{/css/education_css_ssc/sscFormCss.css}">
+</head>
+
+<body>
+<section layout:fragment="content">
+
+<div class="container-fluid card" style="width:88%;">
+
+	<!-- ===== HEADER & STEP NAVIGATOR ===== -->
+	<div th:replace="~{education_ssc/sscApplicationNav :: sscApplicationNav}"></div>
+
+	<!-- ===== CERTIFICATES UPLOAD ===== -->
+	<div class="tab-content-panel active px-2 pb-4">
+
+		<!-- Inline JS: pass sscCertificates from model -->
+		<script th:inline="javascript">
+		    /*<![CDATA[*/
+		    var sscCertificates = /*[[${sscCertificates}]]*/ [];
+		    /*]]>*/
+		</script>
+
+		<div class="section-title mt-3">CERTIFICATES UPLOAD LIST</div>
+
+		<div class="add-btn-row mt-2">
+			<button class="btn btn-primary" type="button" onclick="toggleCertForm('add')">
+				+ Add
+			</button>
+		</div>
+
+		<!-- List table -->
+		<div class="table-wrapper">
+			<table class="table table-bordered table-striped mb-0" id="certListTable">
+				<thead>
+					<tr>
+						<th>S.No</th>
+						<th>Certificate Type</th>
+						<th>Upload Date</th>
+						<th>File</th>
+						<th>Edit</th>
+						<th>Delete</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="cert, i : ${certificateList}"
+					    th:attr="data-cert-id=${cert.id},data-cert-type-id=${cert.certificateTypeId},data-cert-type-name=${cert.certificateTypeName}">
+						<td th:text="${i.count}"></td>
+						<td th:text="${cert.certificateTypeName}"></td>
+						<td th:text="${cert.uploadDate}"></td>
+						<td class="text-center">
+							<a th:href="@{${cert.filePath}}" target="_blank"
+							   class="icon-btn" style="background:#198754;color:#fff;"
+							   title="View Certificate">
+								<i class="fa-solid fa-eye"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-edit"
+							   th:onclick="'editCertificate(' + ${cert.id} + ')'">
+								<i class="fa-solid fa-pen"></i>
+							</a>
+						</td>
+						<td class="text-center">
+							<a href="javascript:void(0)" class="icon-btn icon-delete"
+							   th:onclick="'deleteCertificate(' + ${cert.id} + ')'">
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						</td>
+					</tr>
+					<tr th:if="${certificateList == null or #lists.isEmpty(certificateList)}">
+						<td colspan="6" class="text-center text-muted py-3">
+							No certificates uploaded yet. Click <strong>+ Add</strong> to upload.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Inline Add/Edit form -->
+		<div class="form-panel" id="certFormPanel">
+			<div class="section-title mt-0" id="certFormTitle">Upload Certificate</div>
+
+			<form th:action="@{/ssc/saveCertificate}" method="post"
+			      enctype="multipart/form-data" id="certForm">
+				<input type="hidden" name="certId" id="certId">
+
+				<div class="row g-3">
+					<div class="col-md-6">
+						<label class="form-label">Certificate Type <span class="mandatory">*</span></label>
+						<select name="certificateTypeId" id="certTypeSelect"
+						        class="form-select cert-type" required>
+							<option value="">Select</option>
+							<option th:each="c : ${sscCertificates}"
+							        th:value="${c.certificateId}"
+							        th:text="${c.certificateName}"></option>
+						</select>
+					</div>
+					<div class="col-md-6">
+						<label class="form-label">Upload Certificate <span class="mandatory" id="certFileMandatory">*</span></label>
+						<input type="file" name="certificateFile" id="certFile"
+						       class="form-control" accept=".jpg,.jpeg,.png,.pdf" required>
+						<small class="text-danger">Allowed formats :: jpg, jpeg, png, pdf & Size: 5 KB to 5 MB.</small>
+						<div id="previousCertFileBox" class="mt-2 p-2 border rounded bg-white d-none">
+							<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+								<span class="small text-muted">
+									<i class="fa-solid fa-file me-1 text-primary"></i>
+									Previous File: <strong id="previousCertFileName" class="text-dark"></strong>
+								</span>
+								<a id="previousCertFileLink" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-success py-0 px-2">
+									<i class="fa-solid fa-eye me-1"></i>View
+								</a>
+							</div>
+							<small class="text-muted d-block mt-1">
+								Optional: Leave empty to keep the existing file, or upload a new file to replace it.
+							</small>
+						</div>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2 mt-3">
+					<button type="submit" class="btn btn-primary">
+						<i class="fa-solid fa-floppy-disk"></i> Save
+					</button>
+					<button type="button" class="btn btn-secondary"
+					        onclick="closeCertForm()">
+						<i class="fa-solid fa-xmark"></i> Cancel
+					</button>
+				</div>
+			</form>
+		</div>
+	</div><!-- /certificatesUpload -->
+
+</div><!-- /card -->
+
+<!-- ===== GLOBAL BASE PATH ===== -->
+<script th:inline="javascript">
+/*<![CDATA[*/
+	var contextPath = /*[[@{/}]]*/ '/';
+	var sscBasePath = (/*[[@{/ssc}]]*/ '/ssc').replace(/\/+$/, '');
+/*]]>*/
+</script>
+
+<!-- ===== Certificates Upload ===== -->
+<script th:src="@{/js/education_ssc/sscCertificateValidationJs.js}"></script>
+<script>
+	function buildPreviewUrl(filePath) {
+		if (!filePath) return '#';
+		if (/^https?:\/\//i.test(filePath)) return filePath;
+		const base = (contextPath || '/').replace(/\/+$/, '');
+		const path = filePath.startsWith('/') ? filePath : '/' + filePath;
+		return base + path;
+	}
+
+	function resetPreviousCertFile() {
+		const box = document.getElementById('previousCertFileBox');
+		const nameEl = document.getElementById('previousCertFileName');
+		const linkEl = document.getElementById('previousCertFileLink');
+		const mandatoryEl = document.getElementById('certFileMandatory');
+		if (box) box.classList.add('d-none');
+		if (nameEl) nameEl.textContent = '';
+		if (linkEl) linkEl.href = '#';
+		if (mandatoryEl) mandatoryEl.classList.remove('d-none');
+	}
+
+	function toggleCertForm(mode, data) {
+		const panel = document.getElementById('certFormPanel');
+		if (!panel) return;
+		const title = document.getElementById('certFormTitle');
+		const form  = document.getElementById('certForm');
+
+		if (mode === 'add') {
+			title.textContent = 'Upload Certificate';
+			form.reset();
+			document.getElementById('certId').value = '';
+			document.getElementById('certFile').required = true;
+			resetPreviousCertFile();
+			if (typeof updateCertificateOptions === 'function') {
+				updateCertificateOptions();
+			}
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		} else if (mode === 'edit' && data) {
+			title.textContent = 'Edit Certificate';
+			document.getElementById('certId').value        = (data.id !== undefined && data.id !== null) ? data.id : (data.certId || '');
+			document.getElementById('certTypeSelect').value = data.certificateTypeId || '';
+			// File input not pre-filled (browser security), make it optional on edit
+			const certFileInput = document.getElementById('certFile');
+			certFileInput.value = '';
+			certFileInput.required = false;
+
+			const mandatoryEl = document.getElementById('certFileMandatory');
+			if (mandatoryEl) mandatoryEl.classList.add('d-none');
+
+			const box = document.getElementById('previousCertFileBox');
+			const nameEl = document.getElementById('previousCertFileName');
+			const linkEl = document.getElementById('previousCertFileLink');
+			if (data.filePath && box && nameEl && linkEl) {
+				nameEl.textContent = data.fileName || 'Uploaded Certificate';
+				linkEl.href = buildPreviewUrl(data.filePath);
+				box.classList.remove('d-none');
+			} else {
+				resetPreviousCertFile();
+				if (mandatoryEl) mandatoryEl.classList.add('d-none');
+			}
+
+			if (typeof updateCertificateOptions === 'function') {
+				updateCertificateOptions();
+			}
+			panel.classList.add('show');
+			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	function closeCertForm() {
+		const panel = document.getElementById('certFormPanel');
+		if (panel) {
+			panel.classList.remove('show');
+			document.getElementById('certForm').reset();
+			resetPreviousCertFile();
+		}
+	}
+
+	function editCertificate(id) {
+		fetch(sscBasePath + '/certificate/get/' + id)
+			.then(r => {
+				if (!r.ok) {
+					throw new Error('HTTP error ' + r.status);
+				}
+				return r.json();
+			})
+			.then(data => toggleCertForm('edit', data))
+			.catch(err => {
+				console.error('Error loading certificate:', err);
+				alert('Unable to load record. Please try again.');
+			});
+	}
+
+	function deleteCertificate(id) {
+		if (confirm('Are you sure you want to delete this certificate?')) {
+			window.location.href = sscBasePath + '/certificate/delete/' + id;
+		}
+	}
+</script>
+
+<!-- ===== SweetAlert Flash Messages ===== -->
+<script th:inline="javascript">
+	document.addEventListener('DOMContentLoaded', function () {
+		const successMessage = /*[[${successMessage}]]*/ null;
+		const errorMessage = /*[[${errorMessage}]]*/ null;
+
+		if (successMessage) {
+			Swal.fire({
+				icon: 'success',
+				title: 'Success',
+				text: successMessage,
+				confirmButtonColor: '#1a4d8f'
+			});
+		} else if (errorMessage) {
+			Swal.fire({
+				icon: 'error',
+				title: 'Error',
+				text: errorMessage,
+				confirmButtonColor: '#1a4d8f'
+			});
+		}
+	});
+</script>
+
+<br/><br/>
+</section>
+</body>
+</html>
