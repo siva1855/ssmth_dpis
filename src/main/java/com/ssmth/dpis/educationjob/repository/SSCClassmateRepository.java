@@ -17,4 +17,13 @@ public interface SSCClassmateRepository extends JpaRepository<SSCClassmateEntity
 
 	Optional<SSCClassmateEntity> findByIdAndActiveFlgTrue(Long id);
 
+	boolean existsByAddedByAndNameIgnoreCaseAndMobileAndActiveFlgTrue(String addedBy, String name, String mobile);
+
+	boolean existsByAddedByAndNameIgnoreCaseAndMobileAndActiveFlgTrueAndIdNot(String addedBy, String name,
+			String mobile, Long id);
+
+	boolean existsByNameIgnoreCaseAndMobileAndActiveFlgTrue(String name, String mobile);
+
+	boolean existsByNameIgnoreCaseAndMobileAndActiveFlgTrueAndIdNot(String name, String mobile, Long id);
+
 }

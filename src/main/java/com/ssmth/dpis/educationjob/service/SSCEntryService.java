@@ -455,7 +455,7 @@ public class SSCEntryService {
 			relHtNo = academic.getHallTicketNo();
 		}
 		entity.setRelationHallticketNo(relHtNo);
-		entity.setHallTicketNo(dto.getHallTicketNo());
+		entity.setClassmateHallticketNo(dto.getHallTicketNo());
 		entity.setName(dto.getName());
 		entity.setMobile(dto.getMobile());
 		entity.setGender(dto.getGender());
@@ -494,7 +494,7 @@ public class SSCEntryService {
 		SSCClassmateLogEntity log = new SSCClassmateLogEntity();
 		log.setRefId(source.getId());
 		log.setRelationHallticketNo(source.getRelationHallticketNo());
-		log.setHallTicketNo(source.getHallTicketNo());
+		log.setClassmateHallticketNo(source.getClassmateHallticketNo());
 		log.setName(source.getName());
 		log.setMobile(source.getMobile());
 		log.setGender(source.getGender());
@@ -517,7 +517,7 @@ public class SSCEntryService {
 		return new SSCClassmateDTO(
 				entity.getId(),
 				entity.getRelationHallticketNo(),
-				entity.getHallTicketNo(),
+				entity.getClassmateHallticketNo(),
 				entity.getName(),
 				entity.getMobile(),
 				entity.getGender(),

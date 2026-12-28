@@ -27,8 +27,8 @@ public class SSCClassmateLogEntity implements Serializable {
 	@Column(name = "rel_ht_no", length = 50, nullable = false)
 	private String relationHallticketNo;
 
-	@Column(name = "ht_no", length = 50, nullable = false)
-	private String hallTicketNo;
+	@Column(name = "classmate_ht_no", length = 50, nullable = false)
+	private String classmateHallticketNo;
 
 	@Column(name = "name", length = 100, nullable = false)
 	private String name;
@@ -99,12 +99,12 @@ public class SSCClassmateLogEntity implements Serializable {
 		this.relationHallticketNo = relationHallticketNo;
 	}
 
-	public String getHallTicketNo() {
-		return hallTicketNo;
+	public String getClassmateHallticketNo() {
+		return classmateHallticketNo;
 	}
 
-	public void setHallTicketNo(String hallTicketNo) {
-		this.hallTicketNo = hallTicketNo;
+	public void setClassmateHallticketNo(String classmateHallticketNo) {
+		this.classmateHallticketNo = classmateHallticketNo;
 	}
 
 	public String getName() {

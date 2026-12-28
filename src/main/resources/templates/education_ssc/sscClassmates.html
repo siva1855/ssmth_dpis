@@ -31,29 +31,32 @@
 
 		<!-- List table -->
 		<div class="table-wrapper">
-			<table class="table table-bordered table-striped mb-0">
+			<table class="table table-bordered table-striped mb-0" id="classmateListTable">
 				<thead>
 					<tr>
 						<th>S.No</th>
-						<th>Hall Ticket No</th>
+						<th>Classmate Hallticket No</th>
 						<th>Name</th>
 						<th>Mobile Number</th>
 						<th>Gender</th>
 						<th>Occupation</th>
 						<th>Alive</th>
+						<th>Present Communication Address</th>
 						<th>Edit</th>
 						<th>Delete</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr th:each="cm, i : ${classmateList}">
+					<tr th:each="cm, i : ${classmateList}"
+					    th:attr="data-cm-id=${cm.id},data-cm-name=${cm.name},data-cm-mobile=${cm.mobile}">
 						<td th:text="${i.count}"></td>
 						<td th:text="${cm.hallTicketNo}"></td>
 						<td th:text="${cm.name}"></td>
 						<td th:text="${cm.mobile}"></td>
-						<td th:text="${cm.gender}"></td>
+						<td th:text="${cm.gender != null ? #strings.toUpperCase(cm.gender) : ''}"></td>
 						<td th:text="${cm.presentOccupation}"></td>
-						<td th:text="${cm.isAlive != null and cm.isAlive ? 'Yes' : 'No'}"></td>
+						<td th:text="${cm.isAlive != null and cm.isAlive ? 'YES' : 'NO'}"></td>
+						<td th:text="${cm.presentCommAdrs}"></td>
 						<td class="text-center">
 							<a href="javascript:void(0)" class="icon-btn icon-edit"
 							   th:onclick="'editClassmate(' + ${cm.id} + ')'">
@@ -68,7 +71,7 @@
 						</td>
 					</tr>
 					<tr th:if="${classmateList == null or #lists.isEmpty(classmateList)}">
-						<td colspan="9" class="text-center text-muted py-3">
+						<td colspan="10" class="text-center text-muted py-3">
 							No classmates added yet. Click <strong>+ Add</strong> to add classmate.
 						</td>
 					</tr>
@@ -87,47 +90,50 @@
 					<div class="col-md-4">
 						<label class="form-label">Classmate Hall Ticket No <span class="mandatory">*</span></label>
 						<input type="text" name="hallTicketNo" id="cmHallTicketNo"
-						       class="form-control" placeholder="Enter Hall Ticket Number"
-						       maxlength="50" required>
+						       class="form-control" placeholder="Enter 6 to 10 digit Hall Ticket Number"
+						       inputmode="numeric" minlength="6" maxlength="10" required>
 					</div>
 					<div class="col-md-4">
 						<label class="form-label">Name <span class="mandatory">*</span></label>
 						<input type="text" name="name" id="cmName"
-						       class="form-control" placeholder="Enter classmate full name"
-						       maxlength="100" required>
+						       class="form-control text-uppercase" placeholder="ENTER CLASSMATE FULL NAME"
+						       minlength="5" maxlength="100" required>
 					</div>
 					<div class="col-md-4">
 						<label class="form-label">Mobile Number <span class="mandatory">*</span></label>
 						<input type="text" name="mobile" id="cmMobile"
-						       class="form-control" placeholder="10-digit mobile number"
-						       maxlength="10" pattern="[0-9]{10}" required>
+						       class="form-control" placeholder="10-digit Indian mobile (6-9)"
+						       inputmode="numeric" minlength="10" maxlength="10" pattern="[6-9][0-9]{9}" required>
 					</div>
 					<div class="col-md-4">
 						<label class="form-label">Gender <span class="mandatory">*</span></label>
 						<select name="gender" id="cmGender" class="form-select" required>
-							<option value="">Select</option>
-							<option value="Male">Male</option>
-							<option value="Female">Female</option>
-							<option value="Other">Other</option>
+							<option value="">SELECT</option>
+							<option value="MALE">MALE</option>
+							<option value="FEMALE">FEMALE</option>
+							<option value="OTHER">OTHER</option>
 						</select>
 					</div>
 					<div class="col-md-4">
 						<label class="form-label">Present Occupation <span class="mandatory">*</span></label>
 						<input type="text" name="presentOccupation" id="cmPresentOccupation"
-						       class="form-control" placeholder="Enter present occupation" required>
+						       class="form-control text-uppercase" placeholder="ENTER PRESENT OCCUPATION"
+						       minlength="5" maxlength="100" required>
 					</div>
 					<div class="col-md-4">
 						<label class="form-label">Is Alive? <span class="mandatory">*</span></label>
 						<select name="isAlive" id="cmIsAlive" class="form-select" required>
-							<option value="true">Yes</option>
-							<option value="false">No</option>
+							<option value="">SELECT</option>
+							<option value="YES">YES</option>
+							<option value="NO">NO</option>
 						</select>
 					</div>
 					<div class="col-md-12">
 						<label class="form-label">Present Communication Address <span class="mandatory">*</span></label>
 						<textarea name="presentCommAdrs" id="cmPresentCommAdrs"
-						          class="form-control" rows="2"
-						          placeholder="Enter present communication address" required></textarea>
+						          class="form-control text-uppercase" rows="2"
+						          placeholder="ENTER PRESENT COMMUNICATION ADDRESS (A-Z, 0-9, SPACE, ., -, ,)"
+						          minlength="5" maxlength="100" required></textarea>
 					</div>
 				</div>
 
@@ -155,6 +161,7 @@
 </script>
 
 <!-- ===== Classmate Details ===== -->
+<script th:src="@{/js/education_ssc/sscClassmateValidationJs.js}"></script>
 <script>
 	function toggleClassmateForm(mode, data) {
 		const panel = document.getElementById('classmateFormPanel');
@@ -174,10 +181,10 @@
 			document.getElementById('cmHallTicketNo').value      = data.hallTicketNo || '';
 			document.getElementById('cmName').value              = data.name || '';
 			document.getElementById('cmMobile').value            = data.mobile || '';
-			document.getElementById('cmGender').value            = data.gender || '';
+			document.getElementById('cmGender').value            = data.gender ? String(data.gender).toUpperCase() : '';
 			document.getElementById('cmPresentOccupation').value = data.presentOccupation || '';
 			document.getElementById('cmPresentCommAdrs').value   = data.presentCommAdrs || '';
-			document.getElementById('cmIsAlive').value           = (data.isAlive === false) ? 'false' : 'true';
+			document.getElementById('cmIsAlive').value           = (data.isAlive === false) ? 'NO' : 'YES';
 			panel.classList.add('show');
 			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		}

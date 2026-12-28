@@ -36,6 +36,7 @@ import com.ssmth.dpis.educationjob.entity.SSCPhotoEntity;
 import com.ssmth.dpis.educationjob.service.SSCEntryService;
 import com.ssmth.dpis.educationjob.validation.SSCAcademicDetailsValidator;
 import com.ssmth.dpis.educationjob.validation.SSCCertificateValidator;
+import com.ssmth.dpis.educationjob.validation.SSCClassmateValidator;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -54,6 +55,9 @@ public class SSCController {
 
 	@Autowired
 	private SSCCertificateValidator certificateValidator;
+
+	@Autowired
+	private SSCClassmateValidator classmateValidator;
 
 	/* ===== Step definitions ===== */
 	public static final List<SSCStepsDTO> SSC_STEPS = Arrays.asList(
@@ -274,8 +278,14 @@ public class SSCController {
 			RedirectAttributes redirectAttributes) {
 		logger.info("saveClassmate called with: {}", classmateDTO);
 		try {
-			boolean isUpdate = (classmateDTO.getId() != null || classmateDTO.getCmId() != null);
 			String userId = getLoggedInUserId(request);
+			List<String> validationErrors = classmateValidator.validate(classmateDTO, userId);
+			if (!validationErrors.isEmpty()) {
+				redirectAttributes.addFlashAttribute("errorMessage", String.join(" ", validationErrors));
+				return "redirect:/ssc/classmates";
+			}
+
+			boolean isUpdate = (classmateDTO.getId() != null || classmateDTO.getCmId() != null);
 			sscEntryService.saveClassmate(classmateDTO, userId);
 			redirectAttributes.addFlashAttribute("successMessage",
 					isUpdate ? "Classmate details updated successfully." : "Classmate details saved successfully.");
