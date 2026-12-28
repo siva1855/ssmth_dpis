@@ -4,9 +4,9 @@ The Digital Personal Information System (DPIS) is a web-based application develo
 
 Technology Stack
 ----------------
-Java  - Version 21
+Java - 21V
 
-Springboot - Version 4.2.1
+Springboot - 4.2.1V
 
 Database - postgresql
 
