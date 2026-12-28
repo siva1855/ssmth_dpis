@@ -37,6 +37,7 @@ import com.ssmth.dpis.educationjob.service.SSCEntryService;
 import com.ssmth.dpis.educationjob.validation.SSCAcademicDetailsValidator;
 import com.ssmth.dpis.educationjob.validation.SSCCertificateValidator;
 import com.ssmth.dpis.educationjob.validation.SSCClassmateValidator;
+import com.ssmth.dpis.educationjob.validation.SSCPhotoValidator;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -58,6 +59,9 @@ public class SSCController {
 
 	@Autowired
 	private SSCClassmateValidator classmateValidator;
+
+	@Autowired
+	private SSCPhotoValidator photoValidator;
 
 	/* ===== Step definitions ===== */
 	public static final List<SSCStepsDTO> SSC_STEPS = Arrays.asList(
@@ -348,8 +352,14 @@ public class SSCController {
 			RedirectAttributes redirectAttributes) {
 		logger.info("savePhoto called with: {}", photoDTO);
 		try {
-			boolean isUpdate = (photoDTO.getId() != null || photoDTO.getPhotoId() != null);
 			String userId = getLoggedInUserId(request);
+			List<String> validationErrors = photoValidator.validate(photoDTO, photoFile, userId);
+			if (!validationErrors.isEmpty()) {
+				redirectAttributes.addFlashAttribute("errorMessage", String.join(" ", validationErrors));
+				return "redirect:/ssc/uploadPhotos";
+			}
+
+			boolean isUpdate = (photoDTO.getId() != null || photoDTO.getPhotoId() != null);
 			sscEntryService.savePhoto(photoDTO, photoFile, userId);
 			redirectAttributes.addFlashAttribute("successMessage",
 					isUpdate ? "Photo updated successfully." : "Photo uploaded successfully.");

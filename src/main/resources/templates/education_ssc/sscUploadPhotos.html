@@ -31,24 +31,22 @@
 
 		<!-- List table -->
 		<div class="table-wrapper">
-			<table class="table table-bordered table-striped mb-0">
+			<table class="table table-bordered table-striped mb-0" id="photoListTable">
 				<thead>
 					<tr>
 						<th>S.No</th>
-						<th>Photo Title</th>
-						<th>File Name</th>
+						<th>Photo Title</th>												
+						<th>File</th>
 						<th>Upload Date</th>
-						<th>Preview</th>
 						<th>Edit</th>
 						<th>Delete</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr th:each="photo, i : ${photoList}">
+					<tr th:each="photo, i : ${photoList}"
+					    th:attr="data-photo-id=${photo.id},data-photo-title=${photo.title}">
 						<td th:text="${i.count}"></td>
-						<td th:text="${photo.title}"></td>
-						<td th:text="${photo.fileName}"></td>
-						<td th:text="${photo.uploadDate}"></td>
+						<td th:text="${photo.title}"></td>												
 						<td class="text-center">
 							<a th:href="@{${photo.filePath}}" target="_blank"
 							   class="icon-btn" style="background:#198754;color:#fff;"
@@ -56,6 +54,7 @@
 								<i class="fa-solid fa-eye"></i>
 							</a>
 						</td>
+						<td th:text="${photo.uploadDate}"></td>
 						<td class="text-center">
 							<a href="javascript:void(0)" class="icon-btn icon-edit"
 							   th:onclick="'editPhoto(' + ${photo.id} + ')'">
@@ -70,7 +69,7 @@
 						</td>
 					</tr>
 					<tr th:if="${photoList == null or #lists.isEmpty(photoList)}">
-						<td colspan="7" class="text-center text-muted py-3">
+						<td colspan="6" class="text-center text-muted py-3">
 							No photos uploaded yet. Click <strong>+ Add</strong> to upload.
 						</td>
 					</tr>
@@ -90,13 +89,28 @@
 					<div class="col-md-6">
 						<label class="form-label">Photo Title <span class="mandatory">*</span></label>
 						<input type="text" name="title" id="photoTitle"
-						       class="form-control" placeholder="e.g. Group Photo, School Building"
-						       maxlength="100" required>
+						       class="form-control text-uppercase" placeholder="ENTER PHOTO TITLE (A-Z, 0-9, SPACE)"
+						       minlength="5" maxlength="100" required>
 					</div>
 					<div class="col-md-6">
-						<label class="form-label">Upload Photo <span class="mandatory">*</span></label>
+						<label class="form-label">Upload Photo <span class="mandatory" id="photoFileMandatory">*</span></label>
 						<input type="file" name="photoFile" id="photoFile"
-						       class="form-control" accept="image/*" required>
+						       class="form-control" accept=".jpg,.jpeg,.png,.pdf" required>
+						<small class="text-danger">Allowed formats :: jpg, jpeg, png, pdf & Size: 5 KB to 5 MB.</small>
+						<div id="previousPhotoFileBox" class="mt-2 p-2 border rounded bg-white d-none">
+							<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+								<span class="small text-muted">
+									<i class="fa-solid fa-file me-1 text-primary"></i>
+									Previous File: <strong id="previousPhotoFileName" class="text-dark"></strong>
+								</span>
+								<a id="previousPhotoFileLink" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-success py-0 px-2">
+									<i class="fa-solid fa-eye me-1"></i>View
+								</a>
+							</div>
+							<small class="text-muted d-block mt-1">
+								Optional: Leave empty to keep the existing file, or upload a new file to replace it.
+							</small>
+						</div>
 					</div>
 				</div>
 
@@ -124,7 +138,27 @@
 </script>
 
 <!-- ===== Upload Photos ===== -->
+<script th:src="@{/js/education_ssc/sscPhotoValidationJs.js}"></script>
 <script>
+	function buildPreviewUrl(filePath) {
+		if (!filePath) return '#';
+		if (/^https?:\/\//i.test(filePath)) return filePath;
+		const base = (contextPath || '/').replace(/\/+$/, '');
+		const path = filePath.startsWith('/') ? filePath : '/' + filePath;
+		return base + path;
+	}
+
+	function resetPreviousPhotoFile() {
+		const box = document.getElementById('previousPhotoFileBox');
+		const nameEl = document.getElementById('previousPhotoFileName');
+		const linkEl = document.getElementById('previousPhotoFileLink');
+		const mandatoryEl = document.getElementById('photoFileMandatory');
+		if (box) box.classList.add('d-none');
+		if (nameEl) nameEl.textContent = '';
+		if (linkEl) linkEl.href = '#';
+		if (mandatoryEl) mandatoryEl.classList.remove('d-none');
+	}
+
 	function togglePhotoForm(mode, data) {
 		const panel = document.getElementById('photoFormPanel');
 		if (!panel) return;
@@ -136,13 +170,33 @@
 			form.reset();
 			document.getElementById('photoId').value = '';
 			document.getElementById('photoFile').required = true;
+			resetPreviousPhotoFile();
 			panel.classList.add('show');
 			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		} else if (mode === 'edit' && data) {
 			title.textContent = 'Edit Photo';
 			document.getElementById('photoId').value    = (data.id !== undefined && data.id !== null) ? data.id : (data.photoId || '');
 			document.getElementById('photoTitle').value = data.title || '';
-			document.getElementById('photoFile').required = false;
+			// File input not pre-filled (browser security), make it optional on edit
+			const photoFileInput = document.getElementById('photoFile');
+			photoFileInput.value = '';
+			photoFileInput.required = false;
+
+			const mandatoryEl = document.getElementById('photoFileMandatory');
+			if (mandatoryEl) mandatoryEl.classList.add('d-none');
+
+			const box = document.getElementById('previousPhotoFileBox');
+			const nameEl = document.getElementById('previousPhotoFileName');
+			const linkEl = document.getElementById('previousPhotoFileLink');
+			if (data.filePath && box && nameEl && linkEl) {
+				nameEl.textContent = data.fileName || 'Uploaded Photo';
+				linkEl.href = buildPreviewUrl(data.filePath);
+				box.classList.remove('d-none');
+			} else {
+				resetPreviousPhotoFile();
+				if (mandatoryEl) mandatoryEl.classList.add('d-none');
+			}
+
 			panel.classList.add('show');
 			panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		}
@@ -150,7 +204,11 @@
 
 	function closePhotoForm() {
 		const panel = document.getElementById('photoFormPanel');
-		if (panel) { panel.classList.remove('show'); document.getElementById('photoForm').reset(); }
+		if (panel) {
+			panel.classList.remove('show');
+			document.getElementById('photoForm').reset();
+			resetPreviousPhotoFile();
+		}
 	}
 
 	function editPhoto(id) {

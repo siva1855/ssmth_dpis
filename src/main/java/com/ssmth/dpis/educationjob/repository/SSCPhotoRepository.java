@@ -17,4 +17,12 @@ public interface SSCPhotoRepository extends JpaRepository<SSCPhotoEntity, Long> 
 
 	Optional<SSCPhotoEntity> findByIdAndActiveFlgTrue(Long id);
 
+	boolean existsByAddedByAndTitleIgnoreCaseAndActiveFlgTrue(String addedBy, String title);
+
+	boolean existsByAddedByAndTitleIgnoreCaseAndActiveFlgTrueAndIdNot(String addedBy, String title, Long id);
+
+	boolean existsByTitleIgnoreCaseAndActiveFlgTrue(String title);
+
+	boolean existsByTitleIgnoreCaseAndActiveFlgTrueAndIdNot(String title, Long id);
+
 }
