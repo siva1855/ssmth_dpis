@@ -24,13 +24,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.ssmth.dpis.common.entity.CertificateTypeMstEntity;
 import com.ssmth.dpis.common.exception.FileHandlingException;
 import com.ssmth.dpis.educationjob.dto.SSCAcademicDetailsDTO;
 import com.ssmth.dpis.educationjob.dto.SSCCertificateDTO;
 import com.ssmth.dpis.educationjob.dto.SSCClassmateDTO;
 import com.ssmth.dpis.educationjob.dto.SSCPhotoDTO;
 import com.ssmth.dpis.educationjob.dto.SSCStepsDTO;
+import com.ssmth.dpis.educationjob.entity.CertificateTypeMstEntity;
 import com.ssmth.dpis.educationjob.entity.SSCCertificateEntity;
 import com.ssmth.dpis.educationjob.entity.SSCPhotoEntity;
 import com.ssmth.dpis.educationjob.service.SSCEntryService;

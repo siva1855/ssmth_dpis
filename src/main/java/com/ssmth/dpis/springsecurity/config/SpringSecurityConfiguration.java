@@ -32,7 +32,7 @@ public class SpringSecurityConfiguration {
     private CustomAuthenticationFailureHandler customAuthenticationFailureHandler;
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    PasswordEncoder passwordEncoder() {
         return new PasswordEncoder() {
             @Override
             public String encode(CharSequence rawPassword) {
@@ -65,7 +65,7 @@ public class SpringSecurityConfiguration {
     }
 
     @Bean
-    public AuthenticationProvider authProvider(PasswordEncoder passwordEncoder) {
+    AuthenticationProvider authProvider(PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder);
         return provider;
@@ -73,14 +73,14 @@ public class SpringSecurityConfiguration {
 
     // Allow encoded slash
     @Bean
-    public HttpFirewall allowUrlEncodedSlashHttpFirewall() {
+    HttpFirewall allowUrlEncodedSlashHttpFirewall() {
         DefaultHttpFirewall firewall = new DefaultHttpFirewall();
         firewall.setAllowUrlEncodedSlash(true);
         return firewall;
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http.csrf(csrf -> csrf.disable());
 
@@ -96,10 +96,7 @@ public class SpringSecurityConfiguration {
                 .requestMatchers("/webjars/**").permitAll()
 
                 // Your public endpoints
-                .requestMatchers("/", "/login", "/getLogin", "/forgotPassword", "/confirmPassword",
-                        "/previewFile/**", "/download/**", "/files/**", "/uploads/**",
-                        "/validateLogin.cgg", "/verifySingleQR.cgg", "/getCurrentAppVersion"
-                ).permitAll()
+                .requestMatchers("/", "/login", "/getLogin").permitAll()
 
                 // Allow static resources (for WAR + external folders)
                 .requestMatchers("/resources/**", "/static/**", "/css/**", "/js/**", "/images/**").permitAll()
@@ -114,7 +111,6 @@ public class SpringSecurityConfiguration {
                 .usernameParameter("userName")
                 .passwordParameter("encryptPwd")
                 .defaultSuccessUrl("/getLogin", true)
-               // .failureUrl("/?error=true")
                 .failureHandler(customAuthenticationFailureHandler)
                 .permitAll()
         );

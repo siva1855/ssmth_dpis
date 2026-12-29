@@ -10,9 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.ssmth.dpis.common.entity.CertificateTypeMstEntity;
-import com.ssmth.dpis.common.repository.CertificateTypeMstRepository;
 import com.ssmth.dpis.educationjob.dto.SSCCertificateDTO;
+import com.ssmth.dpis.educationjob.entity.CertificateTypeMstEntity;
+import com.ssmth.dpis.educationjob.repository.CertificateTypeMstRepository;
 import com.ssmth.dpis.educationjob.repository.SSCCertificateRepository;
 
 @Component
