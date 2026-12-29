@@ -1,0 +1,9 @@
+{
+  "properties": [
+    {
+      "name": "file.upload.basepath",
+      "type": "java.lang.String",
+      "description": "Base directory path on the filesystem where uploaded documents are stored."
+    }
+  ]
+}
