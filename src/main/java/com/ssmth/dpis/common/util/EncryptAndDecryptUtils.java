@@ -16,7 +16,7 @@ public class EncryptAndDecryptUtils {
 	
 	private static final Logger logger = LoggerFactory.getLogger(EncryptAndDecryptUtils.class);
 	
-    /*public static void main(String[] args) throws Exception {
+   /* public static void main(String[] args) throws Exception {
 	    String res = encrypt("Welcome@27");
 	    logger.info("Encrypted Password :: {}", res);
 	    logger.info("Decrypted Password :: {}", decrypt(res));
@@ -33,7 +33,9 @@ public class EncryptAndDecryptUtils {
 	    if (message == null) {
 	        throw new EncryptException("Cannot encrypt null message");
 	    }
-
+	    
+	    logger.info("EncryptAndDecryptUtils - encrypt() started {}",message);
+	    
 	    String encryptedText = null;
 	    try {
 	        IvParameterSpec ivParamSpec = new IvParameterSpec(INIT_VECTOR.getBytes("UTF-8"));

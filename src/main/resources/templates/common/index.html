@@ -110,7 +110,7 @@
                             <input type="text" id="usernameField" class="form-control" name="userName" placeholder="Enter User Name"
                                    maxlength="15" autocomplete="off"
                                    oncopy="return false" onpaste="return false"
-                                   oncut="return false" onkeypress="return allowUsernameChars(event)"
+                                   oncut="return false" onkeydown="return allowUsernameChars(event)"
                                    oninput="sanitizeUsername(this)">
                         </div>
                     </div>
@@ -126,7 +126,7 @@
                                    oncopy="return false"
                                    onpaste="return false"
                                    oncut="return false"
-                                   onkeypress="return allowPasswordChars(event)"
+                                   onkeydown="return allowPasswordChars(event)"
                                    oninput="sanitizePassword(this)">
                             <span class="input-group-text dpis-toggle-pwd" onclick="togglePassword()" title="Show / Hide Password">
                                 <i id="passwordToggleIcon" class="fa-solid fa-eye-slash"></i>

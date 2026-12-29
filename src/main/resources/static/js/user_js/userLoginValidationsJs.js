@@ -38,10 +38,12 @@ function togglePassword() {
 
 /* Allow only lowercase letters, numbers and underscore */
 function allowUsernameChars(event) {
-    const char = String.fromCharCode(event.which);
+    if (event.ctrlKey || event.metaKey || event.altKey || event.key.length > 1) {
+        return true;
+    }
 
     const regex = /^[a-z0-9_]$/;
-    if (!regex.test(char)) {
+    if (!regex.test(event.key)) {
         event.preventDefault();
         return false;
     }
@@ -70,10 +72,12 @@ function sanitizeUsername(input) {
 
 /* Allow only valid password characters */
 function allowPasswordChars(event) {
-    const char = String.fromCharCode(event.which);
-    const regex = /^[a-zA-Z0-9_\-@#$!]$/;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.key.length > 1) {
+        return true;
+    }
 
-    if (!regex.test(char)) {
+    const regex = /^[a-zA-Z0-9_\-@#$!]$/;
+    if (!regex.test(event.key)) {
         event.preventDefault();
         return false;
     }
