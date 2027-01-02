@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/OfficialLayout}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile</title>
+
+    <style>
+        .govt-header {
+            background-color: purple;
+            color: #fff;
+            padding: 12px;
+            font-size: 26px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .card {
+            border: 2px solid #1a4d8f;
+            border-radius: 8px;
+        }
+        .mandatory {
+            color: red;
+        }
+        .section-title {
+            color: #003366;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e7f1;
+            padding-bottom: 6px;
+            margin-bottom: 16px;
+        }
+        .profile-photo-wrapper {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 3px solid #1a4d8f;
+            overflow: hidden;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f4fa;
+        }
+        .profile-photo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-photo-placeholder {
+            font-size: 64px;
+            color: #7c96b8;
+        }
+        .account-meta-box {
+            background-color: #f8faff;
+            border: 1px solid #d5e1f2;
+            border-radius: 6px;
+            padding: 16px;
+        }
+        .meta-label {
+            font-size: 13px;
+            color: #556780;
+            font-weight: 600;
+        }
+        .meta-value {
+            font-size: 15px;
+            color: #003366;
+            font-weight: 600;
+        }
+        .form-control:focus, .form-select:focus {
+            border: 2px solid #1a4d8f !important;
+            box-shadow: 0 0 6px rgba(26, 77, 143, 0.35);
+        }
+        .input-error {
+            border: 2px solid #dc3545 !important;
+            box-shadow: 0 0 5px rgba(220, 53, 69, 0.45);
+        }
+        .profile-container {
+            padding-bottom: 70px;
+        }
+
+        /* ===== MODERN DOB CALENDAR PICKER ===== */
+        .dob-input-wrapper {
+            position: relative;
+        }
+        .modern-cal-popup {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            z-index: 1055;
+            width: 300px;
+            background: #ffffff;
+            border: 1px solid #d0dce8;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(11, 60, 109, 0.18);
+            padding: 14px;
+            user-select: none;
+        }
+        .modern-cal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .modern-cal-nav {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 8px;
+            background: #eef3fa;
+            color: #0b3c6d;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .modern-cal-nav:hover {
+            background: #d7e4f5;
+        }
+        .modern-cal-select {
+            flex: 1;
+            padding: 4px 6px;
+            border: 1px solid #cfdbe9;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0b3c6d;
+            background: #f8fafd;
+            cursor: pointer;
+            outline: none;
+        }
+        .modern-cal-select:focus {
+            border-color: #0b3c6d;
+        }
+        .modern-cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #6c7a8d;
+            margin-bottom: 6px;
+        }
+        .modern-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+        .modern-cal-empty {
+            height: 32px;
+        }
+        .modern-cal-day {
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 500;
+            color: #213044;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .modern-cal-day:hover:not(:disabled) {
+            background: #e3ecf8;
+            color: #0b3c6d;
+        }
+        .modern-cal-day.today {
+            border: 1.5px solid #0b3c6d;
+            font-weight: 700;
+            color: #0b3c6d;
+        }
+        .modern-cal-day.selected {
+            background: #0b3c6d !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+        .modern-cal-day.disabled,
+        .modern-cal-day:disabled {
+            color: #c2cbd6;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+        .modern-cal-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #e9eef5;
+        }
+        .modern-cal-foot-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f1f4f9;
+            color: #495668;
+            cursor: pointer;
+        }
+        .modern-cal-foot-btn:hover {
+            background: #e2e8f0;
+        }
+        .modern-cal-foot-today {
+            background: #0b3c6d;
+            color: #fff;
+        }
+        .modern-cal-foot-today:hover {
+            background: #082d52;
+        }
+    </style>
+</head>
+
+<body>
+<section layout:fragment="content">
+
+    <div class="container mt-4 profile-container">
+        <div class="card shadow-sm">
+
+            <div class="govt-header position-relative">
+                <i class="fa-solid fa-user-circle me-2"></i>User Profile
+                <a th:href="@{/home}" class="position-absolute top-50 end-0 translate-middle-y me-3 text-white" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            </div>
+
+            <div class="card-body p-4">
+
+                <form id="userProfileForm" method="post" th:action="@{/userProfile/save}"
+                      th:object="${userProfileForm}" enctype="multipart/form-data" novalidate>
+
+                    <!-- ACCOUNT SUMMARY & PHOTO -->
+                    <div class="row g-4 mb-4 align-items-center account-meta-box">
+                        <div class="col-md-3 text-center">
+                            <div class="profile-photo-wrapper mb-2">
+                                <img id="profilePhotoPreview"
+                                     th:if="${userProfileForm.profilePhotoPreviewUrl != null}"
+                                     th:src="@{${userProfileForm.profilePhotoPreviewUrl}}"
+                                     alt="Profile Photo" />
+                                <img id="profilePhotoPreview"
+                                     th:unless="${userProfileForm.profilePhotoPreviewUrl != null}"
+                                     style="display:none;"
+                                     alt="Profile Photo" />
+                                <i id="profilePhotoPlaceholder"
+                                   class="fa-solid fa-user profile-photo-placeholder"
+                                   th:style="${userProfileForm.profilePhotoPreviewUrl != null} ? 'display:none;' : ''"></i>
+                            </div>
+
+                            <label for="profilePhoto" class="btn btn-sm btn-outline-primary mt-1">
+                                <i class="fa-solid fa-camera me-1"></i>Choose Photo
+                            </label>
+                            <input type="file" id="profilePhoto" name="profilePhoto"
+                                   accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="d-none" />
+
+                            <div class="mt-1">
+                                <small class="text-muted">JPG / PNG, max 2 MB</small>
+                            </div>
+
+                            <div th:if="${userProfileForm.profilePhotoPreviewUrl != null}" class="mt-2">
+                                <button type="button" id="removePhotoBtn" class="btn btn-sm btn-outline-danger">
+                                    <i class="fa-solid fa-trash me-1"></i>Remove Photo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-9">
+                            <div class="row g-3">
+                                <div class="col-sm-4">
+                                    <div class="meta-label">User ID</div>
+                                    <div class="meta-value" th:text="${userProfileForm.userId}">-</div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="meta-label">Username</div>
+                                    <div class="meta-value" th:text="${userProfileForm.userName}">-</div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="meta-label">Role</div>
+                                    <div class="meta-value" th:text="${userProfileForm.roleName}">-</div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="meta-label">Account Status</div>
+                                    <div>
+                                        <span th:if="${userProfileForm.isActive}" class="badge bg-success">Active</span>
+                                        <span th:unless="${userProfileForm.isActive}" class="badge bg-secondary">Inactive</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="meta-label">Last Login Time</div>
+                                    <div class="meta-value"
+                                         th:text="${userProfileForm.lastLoginTime != null} ? ${#temporals.format(userProfileForm.lastLoginTime, 'dd-MMM-yyyy hh:mm a')} : 'N/A'">
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="meta-label">Last Profile Update</div>
+                                    <div class="meta-value"
+                                         th:text="${userProfileForm.updatedDate != null} ? ${#temporals.format(userProfileForm.updatedDate, 'dd-MMM-yyyy hh:mm a')} : 'Not updated yet'">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PERSONAL DETAILS -->
+                    <h5 class="section-title"><i class="fa-solid fa-id-card me-2"></i>Personal Details</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="displayUserName" class="form-label fw-semibold">
+                                Display Name <span class="mandatory">*</span>
+                            </label>
+                            <input type="text" id="displayUserName" th:field="*{displayUserName}"
+                                   class="form-control" maxlength="100" placeholder="Enter Display Name"
+                                   th:classappend="${#fields.hasErrors('displayUserName')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('displayUserName')}"
+                                 th:errors="*{displayUserName}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label fw-semibold">Email Address</label>
+                            <input type="email" id="email" th:field="*{email}"
+                                   class="form-control" maxlength="150" placeholder="Enter Email Address"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="mobileNo" class="form-label fw-semibold">Primary Mobile Number</label>
+                            <input type="text" id="mobileNo" th:field="*{mobileNo}"
+                                   class="form-control" placeholder="10-digit Indian Primary Mobile No"
+                                   th:classappend="${#fields.hasErrors('mobileNo')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('mobileNo')}"
+                                 th:errors="*{mobileNo}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="secondaryMobileNo" class="form-label fw-semibold">Secondary Mobile Number</label>
+                            <input type="text" id="secondaryMobileNo" th:field="*{secondaryMobileNo}"
+                                   class="form-control" placeholder="10-digit Indian Secondary Mobile No"
+                                   th:classappend="${#fields.hasErrors('secondaryMobileNo')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('secondaryMobileNo')}"
+                                 th:errors="*{secondaryMobileNo}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="dateOfBirth" class="form-label fw-semibold">Date of Birth</label>
+                            <div class="input-group dob-input-wrapper">
+                                <input type="text" id="dateOfBirth" th:field="*{dateOfBirth}"
+                                       class="form-control" placeholder="Select Date of Birth (DD-MM-YYYY)"
+                                       autocomplete="off" readonly
+                                       th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'input-error' : ''" />
+                                <button class="btn btn-outline-secondary" type="button" id="dobCalendarBtn" title="Open Calendar">
+                                    <i class="fa-regular fa-calendar-days"></i>
+                                </button>
+                            </div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('dateOfBirth')}"
+                                 th:errors="*{dateOfBirth}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="gender" class="form-label fw-semibold">Gender</label>
+                            <select id="gender" th:field="*{gender}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('gender')} ? 'input-error' : ''">
+                                <option value="">-- Select Gender --</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('gender')}"
+                                 th:errors="*{gender}"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="maritalStatus" class="form-label fw-semibold">Marital Status</label>
+                            <select id="maritalStatus" th:field="*{maritalStatus}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('maritalStatus')} ? 'input-error' : ''">
+                                <option value="">-- Select Marital Status --</option>
+                                <option value="Married">Married</option>
+                                <option value="Not Married">Not Married</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('maritalStatus')}"
+                                 th:errors="*{maritalStatus}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="highestEducationQualification" class="form-label fw-semibold">Highest Education Qualification</label>
+                            <select id="highestEducationQualification" th:field="*{highestEducationQualification}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('highestEducationQualification')} ? 'input-error' : ''">
+                                <option value="">-- Select Qualification --</option>
+                                <option value="Below SSC">Below SSC</option>
+                                <option value="SSC / 10th">SSC / 10th</option>
+                                <option value="Intermediate / 12th">Intermediate / 12th</option>
+                                <option value="Diploma">Diploma</option>
+                                <option value="Graduation / Bachelor's">Graduation / Bachelor's</option>
+                                <option value="Post Graduation / Master's">Post Graduation / Master's</option>
+                                <option value="Ph.D / Doctorate">Ph.D / Doctorate</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('highestEducationQualification')}"
+                                 th:errors="*{highestEducationQualification}"></div>
+                        </div>
+                    </div>
+
+                    <!-- IDENTITY DETAILS -->
+                    <h5 class="section-title"><i class="fa-solid fa-fingerprint me-2"></i>Identity Details</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="aadharNo" class="form-label fw-semibold">Aadhaar Number</label>
+                            <input type="text" id="aadharNo" th:field="*{aadharNo}"
+                                   class="form-control" placeholder="12-digit Aadhaar Number"
+                                   th:classappend="${#fields.hasErrors('aadharNo')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('aadharNo')}"
+                                 th:errors="*{aadharNo}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="panNo" class="form-label fw-semibold">PAN Card Number</label>
+                            <input type="text" id="panNo" th:field="*{panNo}"
+                                   class="form-control" placeholder="e.g., ABCDE1234F"
+                                   th:classappend="${#fields.hasErrors('panNo')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('panNo')}"
+                                 th:errors="*{panNo}"></div>
+                        </div>
+                    </div>
+
+                    <!-- PRESENT ADDRESS DETAILS -->
+                    <h5 class="section-title"><i class="fa-solid fa-location-dot me-2"></i>Present Address Details</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label for="address" class="form-label fw-semibold">Address</label>
+                            <textarea id="address" th:field="*{address}" class="form-control"
+                                      rows="2" maxlength="500" placeholder="House No, Street, Locality"
+                                      th:classappend="${#fields.hasErrors('address')} ? 'input-error' : ''"></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('address')}"
+                                 th:errors="*{address}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="mandal" class="form-label fw-semibold">Mandal</label>
+                            <input type="text" id="mandal" th:field="*{mandal}"
+                                   class="form-control" maxlength="100" placeholder="Enter Mandal"
+                                   th:classappend="${#fields.hasErrors('mandal')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('mandal')}"
+                                 th:errors="*{mandal}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="city" class="form-label fw-semibold">City / District</label>
+                            <input type="text" id="city" th:field="*{city}"
+                                   class="form-control" maxlength="100" placeholder="Enter City"
+                                   th:classappend="${#fields.hasErrors('city')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('city')}"
+                                 th:errors="*{city}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="state" class="form-label fw-semibold">State</label>
+                            <input type="text" id="state" th:field="*{state}"
+                                   class="form-control" maxlength="100" placeholder="Enter State"
+                                   th:classappend="${#fields.hasErrors('state')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('state')}"
+                                 th:errors="*{state}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="pincode" class="form-label fw-semibold">PIN Code</label>
+                            <input type="text" id="pincode" th:field="*{pincode}"
+                                   class="form-control" placeholder="6-digit PIN Code"
+                                   th:classappend="${#fields.hasErrors('pincode')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('pincode')}"
+                                 th:errors="*{pincode}"></div>
+                        </div>
+                    </div>
+
+                    <!-- PERMANENT ADDRESS DETAILS -->
+                    <div class="d-flex justify-content-between align-items-center section-title">
+                        <h5 class="mb-0" style="color: #003366; font-weight: 600;">
+                            <i class="fa-solid fa-house me-2"></i>Permanent Address Details
+                        </h5>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="sameAsPresentAddress"
+                                   th:field="*{sameAsPresentAddress}" />
+                            <label class="form-check-label fw-semibold" for="sameAsPresentAddress"
+                                   style="font-size: 14px; color: #003366;">
+                                Same as Present Address
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label for="permanentAddress" class="form-label fw-semibold">Address</label>
+                            <textarea id="permanentAddress" th:field="*{permanentAddress}" class="form-control permanent-addr-field"
+                                      rows="2" maxlength="500" placeholder="House No, Street, Locality"
+                                      th:classappend="${#fields.hasErrors('permanentAddress')} ? 'input-error' : ''"></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('permanentAddress')}"
+                                 th:errors="*{permanentAddress}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="permanentMandal" class="form-label fw-semibold">Mandal</label>
+                            <input type="text" id="permanentMandal" th:field="*{permanentMandal}"
+                                   class="form-control permanent-addr-field" maxlength="100" placeholder="Enter Mandal"
+                                   th:classappend="${#fields.hasErrors('permanentMandal')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('permanentMandal')}"
+                                 th:errors="*{permanentMandal}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="permanentCity" class="form-label fw-semibold">City / District</label>
+                            <input type="text" id="permanentCity" th:field="*{permanentCity}"
+                                   class="form-control permanent-addr-field" maxlength="100" placeholder="Enter City"
+                                   th:classappend="${#fields.hasErrors('permanentCity')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('permanentCity')}"
+                                 th:errors="*{permanentCity}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="permanentState" class="form-label fw-semibold">State</label>
+                            <input type="text" id="permanentState" th:field="*{permanentState}"
+                                   class="form-control permanent-addr-field" maxlength="100" placeholder="Enter State"
+                                   th:classappend="${#fields.hasErrors('permanentState')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('permanentState')}"
+                                 th:errors="*{permanentState}"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="permanentPincode" class="form-label fw-semibold">PIN Code</label>
+                            <input type="text" id="permanentPincode" th:field="*{permanentPincode}"
+                                   class="form-control permanent-addr-field" placeholder="6-digit PIN Code"
+                                   th:classappend="${#fields.hasErrors('permanentPincode')} ? 'input-error' : ''" />
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('permanentPincode')}"
+                                 th:errors="*{permanentPincode}"></div>
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>Save Profile
+                        </button>
+                        <a th:href="@{/home}" class="btn btn-secondary px-4 ms-2">
+                            <i class="fa-solid fa-arrow-left me-1"></i>Back
+                        </a>
+                    </div>
+
+                </form>
+
+                <!-- Hidden form for removing photo -->
+                <form id="removePhotoForm" method="post" th:action="@{/userProfile/removePhoto}" class="d-none"></form>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/user_js/userProfileJs.js}"></script>
+
+    <!-- SUCCESS: Profile Updated -->
+    <script th:inline="javascript" th:if="${profileUpdated}">
+        Swal.fire({
+            icon: 'success',
+            title: 'Profile Updated',
+            text: 'Your profile details have been saved successfully.',
+            confirmButtonColor: '#1a4d8f'
+        });
+    </script>
+
+    <!-- SUCCESS: Photo Removed -->
+    <script th:inline="javascript" th:if="${photoRemoved}">
+        Swal.fire({
+            icon: 'success',
+            title: 'Photo Removed',
+            text: 'Your profile photo has been removed.',
+            confirmButtonColor: '#1a4d8f'
+        });
+    </script>
+
+    <!-- ERROR -->
+    <script th:inline="javascript" th:if="${errorMsg}">
+        Swal.fire({
+            icon: 'error',
+            title: 'Profile Update Failed',
+            text: /*[[${errorMsg}]]*/ 'An error occurred.',
+            confirmButtonColor: '#1a4d8f'
+        });
+    </script>
+
+</section>
+</body>
+</html>
