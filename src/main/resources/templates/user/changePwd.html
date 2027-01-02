@@ -44,7 +44,7 @@
                 if (pwd === "") return;
 
                 $.ajax({
-                    url: /*[[@{/changePwd/checkCurrentPwd}]]*/,
+                    url: /*[[@{/changePwd/checkCurrentPwd}]]*/ '',
                     type: "POST",
                     data: { currentPwd: pwd },
                     success: function (res) {
